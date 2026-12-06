@@ -16,14 +16,20 @@
 <meta name="twitter:title" content="Sovin Herzlinger — Controls &amp; Embedded Engineering">
 <meta name="twitter:description" content="Distributed control systems, embedded hardware, and the software that drives them.">
 <meta name="twitter:image" content="https://sherzlinger.github.io/assets/img/og.png">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<meta name="theme-color" content="#0b0d11">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=7">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
-<body>
+<body class="home">
 
-<nav class="nav">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav" aria-label="Main">
   <div class="nav-in">
-    <span class="nav-name">Sovin Herzlinger</span>
+    <a class="nav-name" href="#top">Sovin Herzlinger</a>
+    <a class="nav-link" href="#about">About</a>
     <a class="nav-link" href="#now">Experience</a>
     <a class="nav-link" href="#work">Work</a>
     <a class="nav-link" href="#skills">Skills</a>
@@ -31,165 +37,181 @@
   </div>
 </nav>
 
-<header class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow">Controls &amp; Embedded Systems</p>
-      <h1>Sovin Herzlinger</h1>
-      <p class="tagline">I build distributed control systems, embedded hardware, and the software that drives them.</p>
-      <ul class="creds">
-        <li><span><strong>Systems Engineer</strong> at an early-stage hardware startup</span></li>
-        <li><span><strong>Researcher</strong>, transcutaneous spinal stimulation at Casa Colina Hospital</span></li>
-        <li><span><strong>Research</strong> in single-photon optical communication at a national research lab</span></li>
-      </ul>
-      <p class="lede">Electromechanical Systems Engineering Technology at <strong>Cal Poly Pomona, class of '27</strong>. My work runs the full stack of a physical system &mdash; CAD and fabrication, motor control and CAN bus firmware, the control law on top, and the mobile and server software that makes it usable. Most of what's below I designed, soldered, wrote and debugged myself.</p>
-      <div class="meta-row">
-        <span>Pomona &amp; Saratoga, CA</span><span class="sep">/</span>
-        <a class="eml" href="#" data-e="moc.liamg@72.hnivos">sovinh.27 [at] gmail [dot] com</a><span class="sep">/</span>
-        <a href="https://www.linkedin.com/in/sovin-d-herzlinger-4093a0227" rel="noopener">LinkedIn</a>
-      </div>
-    </div>
-    <div>
-      <img class="portrait" src="assets/img/headshot.jpg?v=4" alt="Sovin Herzlinger" width="536" height="732">
+<header class="hero" id="top">
+  <div class="wrap hero-in">
+    <p class="eyebrow">Controls &amp; Embedded Systems</p>
+    <h1>Sovin Herzlinger</h1>
+    <p class="tagline">I build distributed control systems, embedded hardware, and the software that drives them.</p>
+    <ul class="creds">
+      <li><strong>Systems Engineer</strong> at an early-stage hardware startup</li>
+      <li><strong>Researcher</strong>, transcutaneous spinal stimulation at Casa Colina Hospital</li>
+      <li><strong>Research</strong> in single-photon optical communication at a national research lab</li>
+    </ul>
+    <div class="hero-links">
+      <a class="btn primary" href="#work">See the work</a>
+      <a class="btn" href="assets/resume.pdf">Resume</a>
+      <a class="btn" href="https://www.linkedin.com/in/sovin-d-herzlinger-4093a0227" rel="noopener">LinkedIn</a>
     </div>
   </div>
+  <a class="scroll-cue" href="#about" aria-label="Scroll to About"><span></span></a>
 </header>
 
-<main>
+<main id="main">
+
+<section id="about" class="about">
+  <div class="wrap">
+    <div class="sec-intro reveal">
+      <div class="sec-head"><span class="sec-num">01</span><h2>About</h2></div>
+    </div>
+    <div class="bio reveal">
+      <img class="portrait" src="assets/img/headshot.jpg?v=4" alt="Sovin Herzlinger" width="536" height="732">
+      <div class="bio-text">
+        <p class="lede">Electromechanical Systems Engineering Technology at <strong>Cal Poly Pomona, class of '27</strong>. My work runs the full stack of a physical system &mdash; CAD and fabrication, motor control and CAN bus firmware, the control law on top, and the mobile and server software that makes it usable. Most of what's below I designed, soldered, wrote and debugged myself.</p>
+        <div class="meta-row">
+          <span>Pomona &amp; Saratoga, CA</span><span class="sep">/</span>
+          <a class="eml" href="#" data-e="moc.liamg@72.hnivos">sovinh.27 [at] gmail [dot] com</a><span class="sep">/</span>
+          <a href="https://www.linkedin.com/in/sovin-d-herzlinger-4093a0227" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section id="now">
   <div class="wrap">
-    <div class="sec-intro">
-      <div class="sec-head"><span class="sec-num">01</span><h2 id="research">Experience &amp; research</h2></div>
+    <div class="sec-intro reveal">
+      <div class="sec-head"><span class="sec-num">02</span><h2 id="research">Experience &amp; research</h2></div>
     </div>
 
-    <article class="card lg wide" id="stimulation">
-      <div class="media">
-        <video src="assets/img/research.mp4" poster="assets/img/research.jpg?v=4" muted loop playsinline preload="metadata" data-autoplay style="object-position:50% 55%" aria-label="Surface electrodes on a forearm wired to a custom electrode array, with six channels of live EMG on the monitor above"></video>
-        <span class="tag live">Ongoing</span>
-      </div>
-      <div class="card-body">
-        <h3>Transcutaneous Spinal Stimulation</h3>
-        <p class="meta">Researcher &middot; Casa Colina Hospital &middot; Feb 2026 &ndash; present</p>
-        <p class="card-text">A custom transcutaneous spinal cord stimulation device for stroke rehabilitation.</p>
-        <a class="more" href="projects/spinal-stimulation.html" aria-label="See more: Transcutaneous Spinal Stimulation">See more &rarr;</a>
-      </div>
-    </article>
-
-    <div class="rows">
-      <article class="row" id="startup">
-        <div>
-          <h3>Systems Engineer</h3>
-          <p class="meta">Early-stage hardware startup &middot; Apr 2025 &ndash; present</p>
-          <p class="card-text">Systems engineering at an early-stage hardware company, across a wider scope than the title suggests.</p>
-        </div>
-        <div class="row-side"><span class="tag live">Current</span><a class="more" href="projects/systems-engineer.html" aria-label="See more: Systems Engineer">See more &rarr;</a></div>
-      </article>
-      <article class="row" id="optical">
-        <div>
-          <h3>Single-Photon Optical Communication</h3>
-          <p class="meta">Research &middot; National research lab &middot; Sept 2026 &ndash; present</p>
-          <p class="card-text">Free-space optical communication in the photon-starved regime &mdash; where the receiver counts individual photons rather than measuring a continuous optical power.</p>
-        </div>
-        <div class="row-side"><span class="tag live">Ongoing</span><a class="more" href="projects/optical-communication.html" aria-label="See more: Single-Photon Optical Communication">See more &rarr;</a></div>
-      </article>
-    </div>
+    <ol class="timeline">
+      <li class="t-item reveal" id="optical">
+        <span class="t-dot" aria-hidden="true"></span>
+        <article class="t-card">
+          <div class="t-body">
+            <span class="t-when">Sept 2026 &ndash; present</span>
+            <h3>Single-Photon Optical Communication</h3>
+            <p class="t-org">Research &middot; National research lab <span class="tag live">Ongoing</span></p>
+            <p class="card-text">Free-space optical communication in the photon-starved regime &mdash; where the receiver counts individual photons rather than measuring a continuous optical power.</p>
+            <a class="more" href="projects/optical-communication.html" aria-label="See more: Single-Photon Optical Communication">See more &rarr;</a>
+          </div>
+        </article>
+      </li>
+      <li class="t-item reveal" id="stimulation">
+        <span class="t-dot" aria-hidden="true"></span>
+        <article class="t-card has-media">
+          <div class="media">
+            <video src="assets/img/research.mp4" poster="assets/img/research.jpg?v=4" muted loop playsinline preload="metadata" data-autoplay style="object-position:50% 55%" aria-label="Surface electrodes on a forearm wired to a custom electrode array, with six channels of live EMG on the monitor above"></video>
+            <span class="tag live">Ongoing</span>
+          </div>
+          <div class="t-body">
+            <span class="t-when">Feb 2026 &ndash; present</span>
+            <h3>Transcutaneous Spinal Stimulation</h3>
+            <p class="t-org">Researcher &middot; Casa Colina Hospital</p>
+            <p class="card-text">A custom transcutaneous spinal cord stimulation device for stroke rehabilitation.</p>
+            <a class="more" href="projects/spinal-stimulation.html" aria-label="See more: Transcutaneous Spinal Stimulation">See more &rarr;</a>
+          </div>
+        </article>
+      </li>
+      <li class="t-item reveal" id="startup">
+        <span class="t-dot" aria-hidden="true"></span>
+        <article class="t-card">
+          <div class="t-body">
+            <span class="t-when">Apr 2025 &ndash; present</span>
+            <h3>Systems Engineer</h3>
+            <p class="t-org">Early-stage hardware startup <span class="tag live">Current</span></p>
+            <p class="card-text">Systems engineering at an early-stage hardware company, across a wider scope than the title suggests.</p>
+            <a class="more" href="projects/systems-engineer.html" aria-label="See more: Systems Engineer">See more &rarr;</a>
+          </div>
+        </article>
+      </li>
+    </ol>
   </div>
 </section>
 
 <section id="work">
   <div class="wrap">
-    <div class="sec-intro">
-      <div class="sec-head"><span class="sec-num">02</span><h2>Selected work</h2></div>
+    <div class="sec-intro reveal">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Selected work</h2></div>
       <p class="sec-sub">Hardware and software I designed and built. Where something shipped to real users or ran on real hardware, I've said so.</p>
     </div>
 
-    <div class="feature-grid">
-      <article class="card lg" id="pendulum">
+    <div class="card-grid">
+      <article class="card reveal" id="pendulum">
         <div class="media">
           <img src="assets/img/pendulum.jpg?v=4" style="object-position:50% 60%" alt="The inverted pendulum rig: a linear rail with a belt-driven cart on a 3D-printed truss base, wired to the motor and encoder">
           <span class="tag">Complete</span>
+          <div class="media-cap"><h3>Inverted Pendulum</h3><p class="meta">Controls lab design project &middot; Mar &ndash; May 2026</p></div>
         </div>
         <div class="card-body">
-          <h3>Inverted Pendulum</h3>
-          <p class="meta">Controls lab design project &middot; Mar &ndash; May 2026</p>
           <p class="card-text">A 750&nbsp;mm cart-pole system built from scratch, balanced upright by a linear-quadratic regulator running across two Teensy microcontrollers, driving an ODrive S1 over a CAN bus.</p>
           <a class="more" href="projects/inverted-pendulum.html" aria-label="See more: Inverted Pendulum">See more &rarr;</a>
         </div>
       </article>
-      <article class="card lg" id="cycloidal">
+      <article class="card reveal" id="cycloidal">
         <div class="media">
           <video src="assets/img/cycloid-sim.mp4" poster="assets/img/cycloid-sim.jpg?v=2" muted loop playsinline preload="metadata" data-autoplay style="object-position:50% 30%" aria-label="Simulation of the 10:1 cycloidal reducer"></video>
           <span class="tag">Built</span>
+          <div class="media-cap"><h3>Cycloidal Drive</h3><p class="meta">Team project &middot; 10:1 reducer on an ODrive M8325s</p></div>
         </div>
         <div class="card-body">
-          <h3>Cycloidal Drive</h3>
-          <p class="meta">Team project &middot; 10:1 reducer on an ODrive M8325s</p>
           <p class="card-text">A 10:1 cycloidal reducer for a pan axis, 3D printed and mounted directly on an ODrive M8325s brushless motor.</p>
           <a class="more" href="projects/cycloidal-drive.html" aria-label="See more: Cycloidal Drive">See more &rarr;</a>
         </div>
       </article>
-    </div>
-
-    <div class="card-grid">
-      <article class="card" id="quickcheck">
+      <article class="card reveal" id="quickcheck">
         <div class="media device">
           <div class="device-strip two">
             <img src="assets/img/qc-home.png?v=3" alt="QuickCheck home screen: greeting, admin badge, week calendar, check-in and balance" loading="lazy">
             <img src="assets/img/qc-calendar.png?v=3" alt="QuickCheck calendar showing events across a member's clubs" loading="lazy">
           </div>
           <span class="tag live">In beta</span>
+          <div class="media-cap"><h3>QuickCheck</h3><p class="meta">iOS app, backend, database security</p></div>
         </div>
         <div class="card-body">
-          <h3>QuickCheck</h3>
-          <p class="meta">iOS app, backend, database security</p>
           <p class="card-text">A campus club platform for Cal Poly Pomona &mdash; QR check-in, membership and dues tracking. Native iOS, in external TestFlight beta.</p>
           <a class="more" href="projects/quickcheck.html" aria-label="See more: QuickCheck">See more &rarr;</a>
         </div>
       </article>
-      <article class="card" id="motonav">
+      <article class="card reveal" id="motonav">
         <div class="media">
           <img src="assets/img/motonav.jpg" style="object-position:50% 28%" alt="MotoNav display mounted on motorcycle handlebars showing a left turn in 350 feet onto Indian Hill Boulevard" loading="lazy">
           <span class="tag wip">Road-tested, in redesign</span>
+          <div class="media-cap"><h3>MotoNav</h3><p class="meta">Firmware, iOS + Android apps, enclosure design</p></div>
         </div>
         <div class="card-body">
-          <h3>MotoNav</h3>
-          <p class="meta">Firmware, iOS + Android apps, enclosure design</p>
           <p class="card-text">A handlebar-mounted turn-by-turn display for a motorcycle. The phone stays in your pocket and does the routing; the bar unit shows only the one thing you need next.</p>
           <a class="more" href="projects/motonav.html" aria-label="See more: MotoNav">See more &rarr;</a>
         </div>
       </article>
-      <article class="card" id="aeon">
+      <article class="card reveal" id="aeon">
         <div class="media device">
           <div class="device-strip">
             <img src="assets/img/aeon.png" alt="The AEON tab of my iOS app, showing live home-server telemetry, a particle orb and a voice input bar" loading="lazy">
           </div>
           <span class="tag live">Running daily</span>
+          <div class="media-cap"><h3>AEON</h3><p class="meta">Personal project &middot; self-hosted</p></div>
         </div>
         <div class="card-body">
-          <h3>AEON</h3>
-          <p class="meta">Personal project &middot; self-hosted</p>
           <p class="card-text">A personal AI assistant running on my own home server. It takes actions rather than just answering &mdash; and because it runs on hardware I own, my data stays on it.</p>
           <a class="more" href="projects/aeon.html" aria-label="See more: AEON">See more &rarr;</a>
         </div>
       </article>
-      <article class="card" id="fpv">
+      <article class="card reveal" id="fpv">
         <div class="media">
           <img src="assets/img/drone-1.jpg?v=1" style="object-position:50% 85%" alt="The 5-inch FPV quad packed in its case with batteries and props" loading="lazy">
           <span class="tag">Complete</span>
+          <div class="media-cap"><h3>FPV Drone Build</h3><p class="meta">Mechanical assembly, electronics, tuning</p></div>
         </div>
         <div class="card-body">
-          <h3>FPV Drone Build</h3>
-          <p class="meta">Mechanical assembly, electronics, tuning</p>
           <p class="card-text">A 5-inch FPV freestyle quadcopter assembled from a parts kit &mdash; full mechanical build, every ESC, FC, VTX and motor connection soldered by hand.</p>
           <a class="more" href="projects/fpv-drone.html" aria-label="See more: FPV Drone Build">See more &rarr;</a>
         </div>
       </article>
     </div>
 
-    <h3 class="sub-label">More projects</h3>
+    <h3 class="sub-label reveal">More projects</h3>
     <div class="rows">
-      <article class="row" id="gimbal">
+      <article class="row reveal" id="gimbal">
         <div>
           <h3>Two-Axis Camera Gimbal</h3>
           <p class="meta">Mechanical design, motor control &middot; supports the optical communication research</p>
@@ -197,7 +219,7 @@
         </div>
         <div class="row-side"><span class="tag wip">Design study</span><a class="more" href="projects/gimbal.html" aria-label="See more: Two-Axis Camera Gimbal">See more &rarr;</a></div>
       </article>
-      <article class="row" id="server">
+      <article class="row reveal" id="server">
         <div>
           <h3>Self-Hosted Server Infrastructure</h3>
           <p class="meta">Solo &middot; systems and reliability</p>
@@ -211,27 +233,27 @@
 
 <section id="skills">
   <div class="wrap">
-    <div class="sec-intro">
-      <div class="sec-head"><span class="sec-num">03</span><h2>Skills</h2></div>
+    <div class="sec-intro reveal">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Skills</h2></div>
     </div>
     <div class="skill-rows">
-      <div class="skill-row"><h3>Controls &amp; Embedded</h3><div class="chips"><span class="chip">LQR</span><span class="chip">PID</span><span class="chip">State-space modeling</span>
+      <div class="skill-row reveal"><h3>Controls &amp; Embedded</h3><div class="chips"><span class="chip">LQR</span><span class="chip">PID</span><span class="chip">State-space modeling</span>
           <span class="chip">CAN bus</span><span class="chip">BLE</span><span class="chip">I&sup2;C</span>
           <span class="chip">Teensy</span><span class="chip">ESP32</span><span class="chip">ODrive</span>
           <span class="chip">Arduino</span><span class="chip">Raspberry Pi</span></div></div>
-      <div class="skill-row"><h3>CAD</h3><div class="chips"><span class="chip">Onshape</span><span class="chip">SOLIDWORKS</span><span class="chip">Fusion 360</span>
+      <div class="skill-row reveal"><h3>CAD</h3><div class="chips"><span class="chip">Onshape</span><span class="chip">SOLIDWORKS</span><span class="chip">Fusion 360</span>
           <span class="chip">Autodesk Inventor</span><span class="chip">Enclosure design</span></div></div>
-      <div class="skill-row"><h3>Simulation &amp; Analysis</h3><div class="chips"><span class="chip">Onshape Simulation (FEA)</span><span class="chip">CoppeliaSim</span>
+      <div class="skill-row reveal"><h3>Simulation &amp; Analysis</h3><div class="chips"><span class="chip">Onshape Simulation (FEA)</span><span class="chip">CoppeliaSim</span>
           <span class="chip">MATLAB</span><span class="chip">NumPy / SciPy</span></div></div>
-      <div class="skill-row"><h3>Fabrication</h3><div class="chips"><span class="chip">Aluminum fabrication</span><span class="chip">3D printing</span>
+      <div class="skill-row reveal"><h3>Fabrication</h3><div class="chips"><span class="chip">Aluminum fabrication</span><span class="chip">3D printing</span>
           <span class="chip">Hand soldering</span><span class="chip">Prototyping</span></div></div>
-      <div class="skill-row"><h3>Software</h3><div class="chips"><span class="chip">C++</span><span class="chip">Python</span><span class="chip">TypeScript</span>
+      <div class="skill-row reveal"><h3>Software</h3><div class="chips"><span class="chip">C++</span><span class="chip">Python</span><span class="chip">TypeScript</span>
           <span class="chip">Swift</span><span class="chip">Kotlin</span><span class="chip">React Native / Expo</span>
           <span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Supabase</span>
           <span class="chip">Linux</span><span class="chip">Git</span></div></div>
-      <div class="skill-row"><h3>Coursework</h3><div class="chips"><span class="chip">Controls</span><span class="chip">Mechatronics</span>
+      <div class="skill-row reveal"><h3>Coursework</h3><div class="chips"><span class="chip">Controls</span><span class="chip">Mechatronics</span>
           <span class="chip">Introduction to Autonomous Vehicles</span></div></div>
-      <div class="skill-row" id="certs"><h3>Certifications</h3>
+      <div class="skill-row reveal" id="certs"><h3>Certifications</h3>
         <ul class="cert-list">
           <li>SOLIDWORKS 2024 Essential Training <span class="issuer">&middot; LinkedIn Learning</span> <span class="date">&middot; Dec 2024 &middot; 10 hours</span></li>
           <li>Career Skills Certificate — Electronics II <span class="issuer">&middot; Precision Exams by YouScience</span> <span class="date">&middot; Apr 2022</span></li>
@@ -241,17 +263,18 @@
   </div>
 </section>
 
-<section id="contact">
+<section id="contact" class="contact">
   <div class="wrap">
-    <div class="sec-intro">
-      <div class="sec-head"><span class="sec-num">04</span><h2>Get in touch</h2></div>
+    <div class="contact-in reveal">
+      <span class="sec-num">05</span>
+      <h2>Get in touch</h2>
       <p class="sec-sub">Open to internships and new-grad roles in controls, embedded systems and robotics &mdash; and working toward a master&rsquo;s in control systems.</p>
-    </div>
-    <div class="contact-row">
-      <div><span class="lbl">Email</span><a class="eml" href="#" data-e="moc.liamg@72.hnivos">sovinh.27 [at] gmail [dot] com</a></div>
-      <div><span class="lbl">LinkedIn</span><a href="https://www.linkedin.com/in/sovin-d-herzlinger-4093a0227" rel="noopener">sovin-d-herzlinger</a></div>
-      <div><span class="lbl">GitHub</span><a href="https://github.com/sherzlinger" rel="noopener">@sherzlinger</a></div>
-      <div><span class="lbl">Resume</span><a href="assets/resume.pdf">Download PDF</a></div>
+      <a class="eml big-mail" href="#" data-e="moc.liamg@72.hnivos">sovinh.27 [at] gmail [dot] com</a>
+      <div class="contact-links">
+        <a class="btn" href="https://www.linkedin.com/in/sovin-d-herzlinger-4093a0227" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/sherzlinger" rel="noopener">GitHub</a>
+        <a class="btn" href="assets/resume.pdf">Resume (PDF)</a>
+      </div>
     </div>
   </div>
 </section>
@@ -277,6 +300,62 @@
   } else { vids.forEach(function(v){seen.set(v,true);sync(v);}); }
   var onChange=function(){vids.forEach(sync);};
   if(rm.addEventListener)rm.addEventListener("change",onChange); else if(rm.addListener)rm.addListener(onChange);
+})();
+</script>
+<script>
+/* Motion: reveal-on-scroll, the timeline's progress line, and the nav's current-section mark.
+   Content is only hidden once this runs (html.motion); no JS / reduced motion = everything visible. */
+(function(){
+  var root=document.documentElement;
+  var rm=window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasIO="IntersectionObserver" in window;
+
+  if(hasIO && !rm.matches){
+    root.classList.add("motion");
+    var items=[].slice.call(document.querySelectorAll(".reveal"));
+    var rio=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); rio.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px",threshold:.08});
+    items.forEach(function(el){
+      /* stagger siblings that enter together */
+      var sibs=el.parentNode?[].slice.call(el.parentNode.children).filter(function(c){return c.classList.contains("reveal");}):[];
+      var i=sibs.indexOf(el); if(i>0) el.style.transitionDelay=Math.min(i%4,3)*70+"ms";
+      rio.observe(el);
+    });
+  }
+
+  /* timeline progress: fills the line as the list scrolls through the viewport */
+  var tl=document.querySelector(".timeline");
+  if(tl){
+    var ticking=false;
+    var update=function(){
+      ticking=false;
+      if(rm.matches){ tl.style.setProperty("--p",1); return; }
+      var r=tl.getBoundingClientRect(), vh=window.innerHeight;
+      var p=(vh*.6-r.top)/r.height; p=Math.max(0,Math.min(1,p));
+      tl.style.setProperty("--p",p.toFixed(3));
+    };
+    var onScroll=function(){ if(!ticking){ ticking=true; requestAnimationFrame(update); } };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    window.addEventListener("resize",onScroll);
+    update();
+  }
+
+  /* nav: mark the section in view */
+  if(hasIO){
+    var links={};
+    [].slice.call(document.querySelectorAll(".nav a.nav-link")).forEach(function(a){ links[a.getAttribute("href").slice(1)]=a; });
+    var nio=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var a=links[e.target.id]; if(!a) return;
+        if(e.isIntersecting){
+          Object.keys(links).forEach(function(k){ links[k].removeAttribute("aria-current"); });
+          a.setAttribute("aria-current","true");
+        }
+      });
+    },{rootMargin:"-45% 0px -50% 0px"});
+    Object.keys(links).forEach(function(id){ var s=document.getElementById(id); if(s) nio.observe(s); });
+  }
 })();
 </script>
 </body>
