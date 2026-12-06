@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cycloidal Drive — Sovin D Herzlinger</title>
 <meta name="description" content="A 10:1 cycloidal reducer for a pan axis, 3D printed and mounted directly on an ODrive M8325s brushless motor.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -13,36 +13,108 @@
 <nav class="nav">
   <div class="nav-in">
     <span class="nav-name">Sovin D Herzlinger</span>
-    <a class="nav-link" href="../index.html#cycloidal">Home</a>
+    <a class="nav-link" href="../index.html">Home</a>
     <a class="nav-link" href="../index.html#contact">Contact</a>
   </div>
 </nav>
 
 <div class="wrap article">
-  <a class="back" href="../index.html#cycloidal">&larr; Back</a>
+  <a class="back" href="optical-communication.html">&larr; Back</a>
 
-  <p class="eyebrow">Team project &middot; 10:1 reducer on an ODrive M8325s</p>
+  <p class="eyebrow">Team project &middot; 10:1 pan reducer for the optical-comms gimbal</p>
   <h1>Cycloidal Drive</h1>
   <p><span class="tag" style="margin-left:0">Built</span></p>
   <div class="detail-top"><div class="build-media"><figure class="sim"><video src="../assets/img/cycloid-sim.mp4?v=2" poster="../assets/img/cycloid-sim.jpg?v=2" autoplay loop muted playsinline preload="metadata" aria-label="Simulation of the 10:1 cycloidal reducer: the cycloid disc wobbles on the eccentric input while the output turns once for every ten input turns, then the assembly explodes into its parts and closes back up"></video><figcaption>Simulation &middot; exploded view</figcaption></figure><div class="build-photos"><a href="../assets/img/cycloid-assembled.jpg?v=2" target="_blank" rel="noopener"><figure><img src="../assets/img/cycloid-assembled.jpg?v=2" alt="The printed cycloidal reducer assembled on top of the motor, with the ring-roller bearings visible between the base and the top plate" loading="lazy"><figcaption>Assembled</figcaption></figure></a><a href="../assets/img/cycloid-rollers.jpg?v=2" target="_blank" rel="noopener"><figure><img src="../assets/img/cycloid-rollers.jpg?v=2" alt="Close-up of the ring-roller stacks: bearings on printed spacers around the cycloid disc" loading="lazy"><figcaption>Ring rollers</figcaption></figure></a><a href="../assets/img/cycloid-top.jpg?v=2" target="_blank" rel="noopener"><figure><img src="../assets/img/cycloid-top.jpg?v=2" alt="Top view of the reducer's output, with the bearing cap and the output plate's screw pattern" loading="lazy"><figcaption>Output</figcaption></figure></a><a href="../assets/img/cycloid-motor.jpg?v=2" target="_blank" rel="noopener"><figure><img src="../assets/img/cycloid-motor.jpg?v=2" alt="Underside of the reducer showing the ODrive M8325s motor and its mounting plate" loading="lazy"><figcaption>M8325s mount</figcaption></figure></a></div></div></div>
-  <p>A 10:1 cycloidal reducer for a pan axis, 3D printed and mounted directly on an ODrive M8325s brushless motor. The geometry comes from a parametric generator that builds every part as solid CAD, checks the assembly for collisions through a full turn of the input, and exports toleranced print files.</p>
+  <p>A 10:1 cycloidal reducer built for the pan axis of the Gen 2 <a href="gimbal.html">pointing gimbal</a> in the <a href="optical-communication.html">single-photon optical communication</a> project, 3D printed and mounted directly on an ODrive M8325s brushless motor. It exists to fix what limited Gen 1: more torque, far less reflected inertia, and a motor kept out of its sticky low-speed range. The geometry comes from a parametric generator that builds every part as solid CAD, checks the assembly for collisions through a full turn of the input, and exports toleranced print files.</p>
   <ul class="detail-list">
             <li><strong>11 ring rollers</strong> (624 bearings), 1.5&nbsp;mm eccentricity, a &Oslash;122&nbsp;mm housing, and 8 output pins running on 693 bearings; 6808 bearings carry the input and output.</li>
             <li>Built <strong>in place on the motor</strong>: the eccentric hub bolts to the rotor face, the output reuses the motor's own 4 &times; M3 pattern, so the pan plate moves from the motor to the reducer unchanged.</li>
             <li>The design passed both a fast swept clearance check (every 1&deg; of a full input turn) and an exact solid-boolean check before printing; press fits were tuned on printed test coupons.</li>
             <li>The animation is the generator's own model of this build: ten input turns, one output turn.</li>
           </ul>
+  <h2>How the reduction works</h2>
+  <p>The motor shaft turns an eccentric hub offset by <em>e</em>&nbsp;=&nbsp;1.5&nbsp;mm. The hub carries a cycloid disc with <strong>10 lobes</strong> that rolls around a ring of <strong>11 fixed rollers</strong>. Each input turn walks the disc one lobe round the ring, so the disc turns backwards by 1/10 of a turn. Eight pins on the disc pass through the output plate on needle-style bearings, which strips out the wobble and delivers only that slow rotation. Ratio = lobes / (rollers &minus; lobes) = 10 / (11 &minus; 10) = 10:1, in a single stage with many teeth sharing the load.</p>
+  <figure>
+    <svg viewBox="0 0 720 110" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Power path: motor rotor to eccentric hub to cycloid disc rolling on 11 ring rollers, to 8 output pins, to the output plate at one tenth speed" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="currentColor">
+      <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="6" y="28" width="110" height="54" rx="6"/><rect x="170" y="28" width="120" height="54" rx="6"/>
+        <rect x="344" y="28" width="130" height="54" rx="6"/><rect x="528" y="28" width="90" height="54" rx="6"/>
+        <line x1="116" y1="55" x2="170" y2="55" marker-end="url(#ar4)"/><line x1="290" y1="55" x2="344" y2="55" marker-end="url(#ar4)"/><line x1="474" y1="55" x2="528" y2="55" marker-end="url(#ar4)"/><line x1="618" y1="55" x2="670" y2="55" marker-end="url(#ar4)"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="61" y="52">M8325s rotor</text><text x="61" y="68" font-size="10">1 turn in</text>
+        <text x="230" y="52">Eccentric hub</text><text x="230" y="68" font-size="10">e = 1.5 mm</text>
+        <text x="409" y="52">Cycloid disc</text><text x="409" y="68" font-size="10">10 lobes, 11 rollers</text>
+        <text x="573" y="52">8 pins</text><text x="573" y="68" font-size="10">693 bearings</text>
+        <text x="690" y="50" font-size="10">output</text><text x="690" y="64" font-size="10">1/10 turn</text>
+      </g>
+    </svg>
+    <figcaption>Power path through the reducer.</figcaption>
+  </figure>
+
+  <h2>Key specs</h2>
+  <table class="kv">
+    <tr><td>Ratio</td><td class="num">10:1, single disc, 11 ring rollers, eccentricity 1.5&nbsp;mm, ring-roller pitch radius 53&nbsp;mm</td></tr>
+    <tr><td>Size</td><td class="num">&Oslash;122&nbsp;mm housing, 48.6&nbsp;mm from rotor face to output face (the motor sits that far below the old mounting plane)</td></tr>
+    <tr><td>Mounting</td><td class="num">4 &times; M4 heat-set inserts in the base, on the motor mounting plate&rsquo;s 90 &times; 60&nbsp;mm hole rectangle; the base is 6&nbsp;mm thick and the screws must stop inside it</td></tr>
+    <tr><td>Input</td><td class="num">Hub bolts to the rotor face with 4 &times; M3 on a &Oslash;31&nbsp;mm circle, centred on the rotor&rsquo;s &Oslash;3&nbsp;mm pin</td></tr>
+    <tr><td>Output</td><td class="num">4 &times; M3 on &Oslash;31&nbsp;mm, the same pattern as the motor face, so the pan plate moves over unchanged</td></tr>
+    <tr><td>Load path</td><td class="num">Torque only. The pan head&rsquo;s weight rides on its own bearing, so the reducer sees no axial or moment load</td></tr>
+    <tr><td>Torque</td><td class="num">Start with the ODrive current limit near 10&nbsp;A, about 8&nbsp;N&middot;m at the output</td></tr>
+  </table>
+
+  <h2>Hardware</h2>
+  <table class="kv">
+    <tr><td>Ring rollers</td><td class="num">11 &times; 624 bearings (4 &times; 13 &times; 5&nbsp;mm), on M4 &times; 40 screws into the base</td></tr>
+    <tr><td>Output pins</td><td class="num">8 &times; 693 bearings (3 &times; 8 &times; 4&nbsp;mm) on M3 &times; 20 screws with 0.6&nbsp;mm shims. Not the similar MR84, which has the wrong bore and width.</td></tr>
+    <tr><td>Main bearings</td><td class="num">2 &times; 6808 (40 &times; 52 &times; 7&nbsp;mm): one on the eccentric hub (input), one on the output (torque only)</td></tr>
+    <tr><td>Inserts</td><td class="num">12 &times; M3 and 4 &times; M4 heat-set inserts where threads see repeated load; screws that only clamp a bearing self-tap into the plastic</td></tr>
+    <tr><td>Material</td><td class="num">PETG-CF, printed on an H2D</td></tr>
+  </table>
+
+  <h2>The generator</h2>
+  <p>Every part comes from a parametric Python generator built on build123d. You give it the bearings, the motor, the ratio, the eccentricity and the roller radius; a solver derives every other dimension and iterates until the design builds.</p>
+  <ul class="detail-list">
+    <li><strong>Bearings drive everything:</strong> screw sizes come from the bearing each one retains, and plate gaps are sized from the screw heads that sit in them.</li>
+    <li><strong>Two clearance checks.</strong> The exact check boolean-intersects the solids in one pose and takes 5&ndash;8&nbsp;s. The fast check fits each part with cylinder and ring envelopes, treats the cycloid outline as points, and sweeps 360 input angles (1&deg; steps) in about 0.2&nbsp;s per disc. A test keeps the envelopes within 1&nbsp;% of the CAD and the fast check consistent with the exact one.</li>
+    <li><strong>Profile validity:</strong> a profile that would cusp (roller radius &le; <em>e</em>&middot;(ratio+1)) or undercut (roller bigger than the profile&rsquo;s tightest curve) is flagged. The undercut check was added after a solver sweep produced broken profiles.</li>
+    <li><strong>Failed designs still build</strong>, with colliding pairs tinted and listed with depth and input angle, so the cause is visible. A browser viewer (three.js) animates the mechanism and its counter-rotation and exports toleranced STEP or STL.</li>
+  </ul>
+
+  <h2>Pre-print checks and fits</h2>
+  <ul class="detail-list">
+    <li><strong>Screw audit:</strong> every shank passes through holes only, and the check reports how much of each head is backed (target 95&nbsp;% or more).</li>
+    <li><strong>Mesh check:</strong> every printable STL is a closed, watertight mesh.</li>
+    <li><strong>Fits measured on printed coupons</strong> (PETG-CF): 6808 seats &Oslash;52.1&nbsp;mm (snug); 6808 journals &Oslash;40.0&nbsp;mm (&Oslash;39.9 was loose); insert holes are screw diameter + 1.4&nbsp;mm.</li>
+    <li>The eccentric hub is printed at 100&nbsp;% infill: a 1.4&nbsp;mm wall separates a rotor screw hole from the bearing bore.</li>
+  </ul>
+
+  <h2>Assembly, and problems found</h2>
+  <p>The four rotor screws end up buried under the output, so the reducer is built in place on the motor from the bottom up: base on the motor, cycloid and hub, hub to rotor, output pins, then the top.</p>
+  <ul class="detail-list">
+    <li>The motor mounting rectangle is turned 8.18&deg; relative to the reducer&rsquo;s internals so the four holes clear the 11 rollers (2.4&nbsp;mm of plastic left around the closest insert).</li>
+    <li>Stock generator output notches the cycloid cap edge, leaving each screw head half unsupported. This design uses a full &Oslash;64.5&nbsp;mm ring so the heads bear all the way round.</li>
+    <li>An M3 needle-screw head is almost as wide as a 6&nbsp;mm needle roller and rubs its outer race; a washer would fix it.</li>
+    <li>The fast check samples every 1&deg;, so a collision appearing between samples could be missed; clearances that small are below printing tolerance.</li>
+  </ul>
+
+  <h2>Credits</h2>
+  <p>The generator was built with a teammate, who set the concept, drew the parts and made the key engineering calls, with Claude Code writing most of the implementation. The 10:1 pan reducer for the M8325s is the design configured and printed here; it drives the pan axis of the Gen 2 gimbal for the <a href="optical-communication.html">single-photon optical communication</a> project.</p>
+  <p><strong>Software used:</strong> the generator is <strong>CRAP</strong> (Cycloidal Reducer Algorithm &amp; Parametrizer), written in Python on top of <a href="https://github.com/gumyr/build123d">build123d</a>, an open-source CAD library built on the OpenCASCADE geometry kernel, which turns every part into solid STEP/STL models. It also uses NumPy for the cycloid profile math, and FastAPI with Uvicorn for the browser-based design interface. Implementation written with Claude Code (Anthropic).</p>
+
   <div class="stack">
             <span class="chip">Cycloidal drive</span><span class="chip">ODrive M8325s</span><span class="chip">Python</span><span class="chip">build123d</span>
             <span class="chip">three.js</span><span class="chip">3D printing</span>
           </div>
 
-  <p style="margin-top:40px"><a href="../index.html#cycloidal">&larr; Back</a></p>
+  <p style="margin-top:40px"><a href="optical-communication.html">&larr; Back</a></p>
 </div>
 
 <footer class="wrap">
   <span>&copy; 2026 Sovin D Herzlinger</span>
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>

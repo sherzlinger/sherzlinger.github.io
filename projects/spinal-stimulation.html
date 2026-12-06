@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transcutaneous Spinal Stimulation — Sovin D Herzlinger</title>
 <meta name="description" content="A custom transcutaneous spinal cord stimulation device for stroke rehabilitation.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -27,12 +27,40 @@
   <div class="detail-top"><div class="proj-media detail-media"><video src="../assets/img/research.mp4" poster="../assets/img/research.jpg?v=4" autoplay loop muted playsinline preload="metadata" aria-label="Surface electrodes on a forearm wired to a custom electrode array, with six channels of live EMG on the monitor above"></video></div></div>
   <p>A custom transcutaneous spinal cord stimulation device for stroke rehabilitation. When a stroke disrupts signaling between the motor cortex and the spinal cord, some neural drive often survives but is too weak to move the muscle. The device aims to detect that residual impulse, amplify it, and re-emit stimulation directly to the muscle — closing the loop the injury broke, and promoting neural pathway regrowth through repetition.</p>
   <ul class="detail-list">
-            <li>Assemble and calibrate the device, diagnosing and resolving hardware faults alongside a PhD researcher.</li>
+            <li><strong>Assistant researcher.</strong> The device was originally built by another PhD student but had since been taken apart, so we rebuilt it. My role was fixing and re-engineering the hardware: reassembling and calibrating the device and diagnosing and resolving hardware faults alongside a PhD researcher.</li>
             <li>Rebuilt and improved a custom <strong>isometric strength-testing rig</strong> that synchronizes force sensors and linear encoders with a <strong>7-channel EMG through a DAQ</strong>, so muscle activation can be cross-referenced against force output across seven muscle groups.</li>
             <li>Support experiments <strong>varying pulse duration, period and amplitude</strong> to find stimulation parameters that recruit muscle reliably without overwhelming the recorded signal.</li>
             <li>Work on <strong>device performance and data quality</strong> — surface EMG at these amplitudes sits close to its own noise floor, and the stimulation artifact is orders of magnitude larger than the signal you are trying to recover.</li>
             <li>Preparing for <strong>clinical patient trials at Casa Colina, summer 2027</strong>.</li>
           </ul>
+  <h2>The idea, as a loop</h2>
+  <figure>
+    <svg viewBox="0 0 720 120" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Closed loop: weak residual neural drive detected by surface electrodes, amplified by the device, re-emitted as stimulation to the muscle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="currentColor">
+      <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="8" y="30" width="150" height="54" rx="6"/><rect x="200" y="30" width="150" height="54" rx="6"/><rect x="392" y="30" width="150" height="54" rx="6"/><rect x="584" y="30" width="128" height="54" rx="6"/>
+        <line x1="158" y1="57" x2="200" y2="57" marker-end="url(#ar6)"/><line x1="350" y1="57" x2="392" y2="57" marker-end="url(#ar6)"/><line x1="542" y1="57" x2="584" y2="57" marker-end="url(#ar6)"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="83" y="54">Residual drive</text><text x="83" y="70" font-size="10">weak, after stroke</text>
+        <text x="275" y="54">Detect</text><text x="275" y="70" font-size="10">surface EMG</text>
+        <text x="467" y="54">Amplify</text><text x="467" y="70" font-size="10">and re-emit</text>
+        <text x="648" y="54">Muscle</text><text x="648" y="70" font-size="10">stimulated</text>
+      </g>
+    </svg>
+    <figcaption>The device closes the loop the injury broke; repetition is meant to promote regrowth of neural pathways.</figcaption>
+  </figure>
+
+  <h2>Measurement setup</h2>
+  <table class="kv">
+    <tr><td>Rig</td><td class="num">Custom isometric strength-testing rig, rebuilt and improved</td></tr>
+    <tr><td>Sensors</td><td class="num">Force sensors and linear encoders, synchronized with a 7-channel EMG through a DAQ</td></tr>
+    <tr><td>Coverage</td><td class="num">Muscle activation cross-referenced against force output across seven muscle groups</td></tr>
+    <tr><td>Parameters swept</td><td class="num">Pulse duration, period, amplitude</td></tr>
+    <tr><td>Main difficulty</td><td class="num">Surface EMG at these amplitudes sits close to its own noise floor, and the stimulation artifact is orders of magnitude larger than the signal to recover</td></tr>
+    <tr><td>Next</td><td class="num">Clinical patient trials at Casa Colina, summer 2027</td></tr>
+  </table>
+
   <div class="stack">
             <span class="chip">Surface EMG</span><span class="chip">Neurostimulation</span>
             <span class="chip">Signal acquisition</span><span class="chip">Instrumentation</span><span class="chip">Calibration</span>
@@ -45,5 +73,6 @@
   <span>&copy; 2026 Sovin D Herzlinger</span>
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>

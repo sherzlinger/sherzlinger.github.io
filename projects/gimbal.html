@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two-Axis Camera Gimbal — Sovin D Herzlinger</title>
-<meta name="description" content="A direct-drive two-axis pointing platform for the optical communication work above — built for precise tracking, not handheld stabilization.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<meta name="description" content="A direct-drive yaw/pitch pointing platform on a ground stand: Teensy 4.1 and two ODrive S1 drives over CAN, a learned friction map, and yaw steps landing within 0.044 degrees.">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -13,33 +13,156 @@
 <nav class="nav">
   <div class="nav-in">
     <span class="nav-name">Sovin D Herzlinger</span>
-    <a class="nav-link" href="../index.html#gimbal">Home</a>
+    <a class="nav-link" href="../index.html">Home</a>
     <a class="nav-link" href="../index.html#contact">Contact</a>
   </div>
 </nav>
 
 <div class="wrap article">
-  <a class="back" href="../index.html#gimbal">&larr; Back</a>
+  <a class="back" href="optical-communication.html">&larr; Back</a>
 
-  <p class="eyebrow">Mechanical design, motor control &middot; supports the optical communication research</p>
+  <p class="eyebrow">Motor control, embedded firmware, tuning &middot; supports the optical communication research</p>
   <h1>Two-Axis Camera Gimbal</h1>
-  <p><span class="tag wip" style="margin-left:0">Design study</span></p>
-  <p>A direct-drive two-axis pointing platform for the optical communication work above &mdash; built for precise tracking, not handheld stabilization. Currently a costed design: parts are selected, nothing is ordered.</p>
-  <ul class="detail-list">
-            <li><strong>Direct-drive BLDC on both axes</strong> — no gearbox, so there's no backlash to fight in the pointing loop.</li>
-            <li>Specified around paired ODrive S1 controllers, M8325s 100&nbsp;KV motors and Jetson Orin Nano compute, with CAN between them.</li>
-            <li>Blocked on payload mass against cantilever load &mdash; the constraint that sets every other number in the design, and the reason nothing is ordered yet.</li>
-          </ul>
-  <div class="stack">
-            <span class="chip">ODrive S1</span><span class="chip">BLDC</span><span class="chip">NVIDIA Jetson</span><span class="chip">CAN</span>
-          </div>
+  <p><span class="tag" style="margin-left:0">Gen 1 built and tuned &middot; Gen 2 in progress</span></p>
+  <p>A direct-drive yaw/pitch pointing platform on a fixed ground stand. A camera sees a drone, and the gimbal has to turn a directional payload onto it and hold it there. It is a tracking stage, not a handheld stabilizer: the base never moves, so the problem is friction, inertia and loop design rather than disturbance rejection.</p>
 
-  <p style="margin-top:40px"><a href="../index.html#gimbal">&larr; Back</a></p>
+  <table class="kv">
+    <tr><td>My part</td><td>Mainly the tuning: the control loops, the tuning scripts and the measurements below. I also wrote the Teensy firmware, the CAN link to the drives, and the camera detection and tracking software that sends the gimbal its pointing commands over serial.</td></tr>
+    <tr><td>Result</td><td class="num">Yaw: 20&deg; step lands within <strong>0.044&deg;</strong>; slow tracking RMS error <strong>0.29&deg;</strong></td></tr>
+    <tr><td>Spec</td><td class="num">&ldquo;A few degrees acceptable, aim for about 1&deg;&rdquo; &mdash; met on yaw</td></tr>
+  </table>
+
+  <h2>Architecture</h2>
+  <figure>
+    <svg viewBox="0 0 720 210" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Block diagram: camera to computer, USB serial to Teensy 4.1, CAN bus to two ODrive S1 drives, each driving a motor" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="currentColor">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="10" y="20" width="120" height="50" rx="6"/>
+        <rect x="10" y="130" width="120" height="50" rx="6"/>
+        <rect x="230" y="75" width="150" height="60" rx="6"/>
+        <rect x="490" y="20" width="130" height="50" rx="6"/>
+        <rect x="490" y="140" width="130" height="50" rx="6"/>
+        <line x1="70" y1="70" x2="70" y2="130" marker-end="url(#ar)"/>
+        <line x1="130" y1="155" x2="230" y2="115" marker-end="url(#ar)"/>
+        <line x1="380" y1="105" x2="430" y2="105"/><line x1="430" y1="45" x2="430" y2="165"/>
+        <line x1="430" y1="45" x2="490" y2="45" marker-end="url(#ar)"/><line x1="430" y1="165" x2="490" y2="165" marker-end="url(#ar)"/>
+        <line x1="620" y1="45" x2="680" y2="45" marker-end="url(#ar)"/><line x1="620" y1="165" x2="680" y2="165" marker-end="url(#ar)"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="70" y="42">Camera</text><text x="70" y="58" font-size="10.5">global shutter</text>
+        <text x="70" y="152">Tracking</text><text x="70" y="168" font-size="10.5">computer</text>
+        <text x="305" y="101">Teensy 4.1</text><text x="305" y="117" font-size="10.5">600 MHz, 500 Hz loop</text>
+        <text x="555" y="42">ODrive S1</text><text x="555" y="58" font-size="10.5">yaw, node 1</text>
+        <text x="555" y="162">ODrive S1</text><text x="555" y="178" font-size="10.5">pitch, node 2</text>
+        <text x="700" y="50" font-size="10.5">M8325s</text><text x="700" y="170" font-size="10.5">M8325s</text>
+        <text x="190" y="140" font-size="10.5" transform="rotate(-18 190 140)">USB serial</text>
+        <text x="455" y="100" font-size="10.5" transform="rotate(-90 455 100)">CAN 1 Mbit/s</text>
+      </g>
+    </svg>
+    <figcaption>The Teensy owns the real-time loop. The computer only sends targets and rates, so a slow or crashed vision process cannot stop the gimbal from braking.</figcaption>
+  </figure>
+
+  <table class="kv">
+    <tr><td>Motors</td><td class="num">ODrive M8325s motors, 100&nbsp;KV, direct drive on both axes (no gearbox, so no backlash); K<sub>t</sub> 0.0827&nbsp;N&middot;m/A, 20 pole pairs</td></tr>
+    <tr><td>Drives</td><td class="num">2 &times; ODrive S1, firmware 0.6.12, 36&nbsp;V bus, onboard 12-bit absolute encoder (0.088&deg;, 1.53&nbsp;mrad per count)</td></tr>
+    <tr><td>Controller</td><td class="num">Teensy 4.1 at 600&nbsp;MHz, 500&nbsp;Hz pointing loop, CAN3 through a 3.3&nbsp;V transceiver</td></tr>
+    <tr><td>Bus</td><td class="num">CAN, 1&nbsp;Mbit/s, 120&nbsp;&Omega; at each end (about 60&nbsp;&Omega; measured across the pair with power off)</td></tr>
+    <tr><td>Camera</td><td class="num">AR0234 global shutter, 1920&times;1200 at 120&nbsp;fps, about 100&deg; field of view (about 0.07&deg; per pixel)</td></tr>
+    <tr><td>Yaw axis</td><td class="num">Turns the whole extruded-aluminium U-bracket (about 350 &times; 210 &times; 90&nbsp;mm), the pitch motor (0.84&nbsp;kg) and the payload; inertia about 0.055&ndash;0.06&nbsp;kg&middot;m&sup2;; 20&nbsp;A limit (about 1.65&nbsp;N&middot;m)</td></tr>
+    <tr><td>Pitch axis</td><td class="num">Turns only the payload; 10&nbsp;A limit</td></tr>
+    <tr><td>Travel</td><td class="num">Yaw &minus;125.6&deg; to +139.0&deg;, pitch &minus;19.6&deg; to +70.8&deg; at bring-up, stored in Teensy EEPROM. Yaw stays under one turn so the absolute encoder can home it.</td></tr>
+  </table>
+
+  <h2>Why the Teensy sits in the loop</h2>
+  <p>The first bench version drove the ODrives straight from a PC over USB-CAN. That works for jogging, but a pointing loop needs a fixed-rate controller that keeps running when the host does not. The Teensy runs the 500&nbsp;Hz loop, enforces limits and watchdogs, learns the friction map and talks ODrive&rsquo;s CAN protocol directly. The computer sends text commands over USB serial.</p>
+  <p>One bring-up fault is worth recording: the Teensy heard no ODrive because the drives were at CAN node IDs 61 and 62, not the expected 1 and 2. They were reset to yaw&nbsp;=&nbsp;1, pitch&nbsp;=&nbsp;2, saved, and checked again after a reboot.</p>
+
+  <h2>Control approach</h2>
+  <pre class="code"><span class="c">// every 2 ms, per axis</span>
+rate   = feedforward_rate + kp * error + ki * integral(error)   <span class="c">// integral only inside &plusmn;1.5&deg; of target</span>
+rate   = min(rate, sqrt(2 * brake * |error|))                   <span class="c">// braking curve, never outrun the stop</span>
+torque_ff = 0.70 * friction_map(angle, direction)               <span class="c">// learned, 70% of full</span>
+ODrive.Set_Input_Vel(rate, torque_ff)                           <span class="c">// ODrive closes the speed loop</span></pre>
+  <ul class="detail-list">
+    <li><strong>Cascaded loops:</strong> the Teensy closes position and sends a velocity target with a torque feed-forward; the ODrive closes the speed and current loops.</li>
+    <li><strong>Speed profiles</strong> (rate, acceleration, brake) are selectable at run time, e.g. DEMO, FAST and ULTRA. Hard ceilings are 700&nbsp;&deg;/s and 12,000&nbsp;&deg;/s&sup2;.</li>
+    <li><strong>Friction map:</strong> yaw is swept at 45&nbsp;&deg;/s in both directions while motor current is read at about 100&nbsp;Hz. The Teensy re-learns it in about 15&nbsp;s each session, and uses it as torque feed-forward.</li>
+  </ul>
+
+  <h2>What limited precision, and the fix for each</h2>
+  <p>Yaw carries a heavy bracket on a bearing with far more friction than expected. Most of the work was finding that out and designing around it.</p>
+  <table class="kv">
+    <tr><td>Heavy, angle-dependent friction</td><td>0.35&ndash;0.5&nbsp;N&middot;m as the bracket loads the bearing &rarr; learned friction/load map as torque feed-forward</td></tr>
+    <tr><td>Stick-slip below 10&ndash;15&nbsp;&deg;/s</td><td>Feed-forward in the direction of motion plus a stiffer speed loop</td></tr>
+    <tr><td>ODrive default speed gain (0.167) too soft for this inertia</td><td>Raised to 6 / 1. At the default the loop bandwidth was about 0.07&nbsp;Hz and yaw barely moved.</td></tr>
+    <tr><td>10&nbsp;A limit almost all spent on friction</td><td>Yaw raised to 20&nbsp;A</td></tr>
+    <tr><td>Stopped 0.3&ndash;0.9&deg; short (friction band)</td><td>Integral that builds only within &plusmn;1.5&deg; of target (conditional integration)</td></tr>
+    <tr><td>Full feed-forward over-pushes once moving</td><td>Feed-forward set to 70&nbsp;%</td></tr>
+    <tr><td>Buzz and hunting at standstill</td><td>Friction push fades out below about 1&ndash;4&nbsp;&deg;/s when holding; speed gain capped</td></tr>
+  </table>
+
+  <h2>Measurements (Gen 1)</h2>
+  <p>Measured on the Gen 1 stand. Yaw, FAST profile, 10 runs per row, pitch held at +25&deg;.</p>
+  <table class="kv">
+    <tr><td></td><td class="num">start of tuning &nbsp;&rarr;&nbsp; final</td></tr>
+    <tr><td>20&deg; step, final error</td><td class="num">0.29&deg; &plusmn; 0.09 &rarr; <strong>0.044&deg; &plusmn; 0.003</strong></td></tr>
+    <tr><td>20&deg; step, overshoot</td><td class="num">0.01&deg; &rarr; 0.01&deg;</td></tr>
+    <tr><td>Settle within &plusmn;1&deg;</td><td class="num">0.72&nbsp;s &rarr; 0.92&nbsp;s</td></tr>
+    <tr><td>Slow sine (&plusmn;10&deg;, 0.1&nbsp;Hz): RMS error</td><td class="num">0.79&deg; &rarr; <strong>0.29&deg;</strong></td></tr>
+    <tr><td>Slow sine: max error</td><td class="num">1.49&deg; &rarr; 0.86&deg;</td></tr>
+    <tr><td>Runs inside &plusmn;1&deg; throughout</td><td class="num">0 / 10 &rarr; <strong>9 / 10</strong></td></tr>
+  </table>
+  <ul class="detail-list">
+    <li><strong>Friction is repeatable:</strong> 10 maps averaged 0.406&nbsp;N&middot;m, with 0.006&nbsp;N&middot;m between runs, so one map is as good as ten. It fell from 0.49 to 0.35&nbsp;N&middot;m over the day after re-greasing the bearing with PTFE grease and running it in.</li>
+    <li><strong>Stribeck behaviour:</strong> 10&nbsp;&deg;/s sweeps stalled, 30&nbsp;&deg;/s mostly passed and 45&nbsp;&deg;/s was always clean.</li>
+    <li><strong>A cable showed up in the data.</strong> One map had torque rising to 1.3&nbsp;N&middot;m between &minus;50&deg; and &minus;115&deg;, in one direction only. That signature, one direction at one angle range, meant a snagged cable. After re-routing it the maps were flat.</li>
+    <li><strong>Speed-loop gain sweep:</strong> 4/4 gave 337&ndash;373&nbsp;&deg;/s&sup2; with 0.3&ndash;0.4&deg; overshoot; 8/8 hunted and scraped at standstill; 12/12 gained nothing over 8. The scraping was encoder speed noise (about &plusmn;7&nbsp;&deg;/s at 12 bits) multiplied by proportional gain, not a mechanical fault.</li>
+    <li><strong>kp auto-tune</strong> (30&deg; steps, 10 repeats each): kp 3.0 overshot 0.65&deg;; <strong>2.48</strong> gave 0.19&deg; overshoot and 0.85&nbsp;s settle; 2.1 and below stopped short and never settled.</li>
+    <li><strong>No per-pitch retuning needed:</strong> yaw overshoot stayed &le; 0.19&deg; with pitch at &minus;10, +15, +25, +40 and +65&deg;.</li>
+    <li><strong>What did not work:</strong> full feed-forward with no integral gave a sine RMS of 0.89&deg;, worse than the final 0.29&deg;. That isolated over-push as the cause. Lowering feed-forward to 60/40/20&nbsp;% tracked the sine worse (0.48/1.46/2.36&deg; RMS) and stopped steps short.</li>
+  </ul>
+
+  <h2>Safety, built into the Teensy</h2>
+  <ul class="detail-list">
+    <li>Nothing moves until ARM.</li>
+    <li>Per-profile rate, acceleration and brake caps; the braking curve stops 1&deg; inside each travel limit.</li>
+    <li><strong>Kill switch brakes and holds.</strong> An axis more than 2&deg; past an end and still moving out is braked, not released: going limp let the heavy yaw coast about 10&deg;.</li>
+    <li>200&nbsp;ms command watchdog holds position; a 0.5&nbsp;s ODrive watchdog is enabled at every ARM and fed at 500&nbsp;Hz; drive heartbeat, error and encoder checks.</li>
+    <li>Absolute homing per axis, restored from EEPROM at every boot.</li>
+  </ul>
+
+  <h2>Feeding the optical link</h2>
+  <p>For the <a href="optical-communication.html">single-photon link</a>, the gimbal is the coarse stage and a fast steering mirror (FSM) does the fine work. I compared the measured error against what an FSM can absorb:</p>
+  <table class="kv">
+    <tr><td>Step final error</td><td class="num">0.04&deg; &asymp; 0.7&nbsp;mrad</td></tr>
+    <tr><td>Slow tracking RMS</td><td class="num">0.28&deg; &asymp; 4.9&nbsp;mrad (FAST); 0.19&deg; &asymp; 3.3&nbsp;mrad (DEMO)</td></tr>
+    <tr><td>Slow tracking peak</td><td class="num">0.86&deg; &asymp; 15&nbsp;mrad, at direction reversals (stiction)</td></tr>
+  </table>
+  <p>An FSM with about &plusmn;20&nbsp;mrad of optical range covers all of it. One with &plusmn;5&ndash;10&nbsp;mrad covers steps and RMS but would saturate on the reversal peaks, and a small piezo FSM (&plusmn;1&ndash;2&nbsp;mrad) is too small without better axes. The 12-bit encoder (1.5&nbsp;mrad per count) and the camera (1.2&nbsp;mrad per pixel) cannot see microradians, so a beam sensor closes the FSM loop, and a slow offload loop (about 0.5&ndash;2&nbsp;Hz, roughly 10&times; slower than the FSM) feeds the mirror&rsquo;s tilt back to the gimbal so the mirror stays centred.</p>
+
+  <h2>Gen 2 (in progress)</h2>
+  <p>Gen 1 proved the control approach on a simple aluminium stand. Gen 2 is a larger 3D-printed gimbal with carbon-fibre tubes, built to carry an optical breadboard for the single-photon link; the same Teensy firmware and tuning carry over.</p>
+  <div class="photo-grid"><a href="../assets/img/qc-gimbal.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3" src="../assets/img/qc-gimbal.jpg" alt="The Gen 2 two-axis gimbal on the bench: 3D-printed arms, carbon-fibre tubes and blue clamps, with a Teensy breadboard and joystick" loading="lazy"><figcaption>Gen 2 on the bench, Teensy and joystick in front</figcaption></figure></a><a href="../assets/img/qc-gimbal-plate.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/qc-gimbal-plate.jpg" alt="The Gen 2 gimbal with an optical breadboard plate mounted on top" loading="lazy"><figcaption>Gen 2 with the optical breadboard mounted</figcaption></figure></a></div>
+
+  <h2>Open issues and next steps</h2>
+  <ul class="detail-list">
+    <li><strong>Pitch</strong> still needs its own friction and gravity map and tuning. It rests (limp) at about +74&deg;, past its +70.8&deg; upper limit, and in early tests stopped 0.45&ndash;0.69&deg; short because its tilt integral was off. Balancing it (counterweight or moving the pivot to the payload&rsquo;s centre of gravity) comes first.</li>
+    <li><strong>Direction reversals:</strong> the remaining 0.86&deg; peak is stiction. The fix chosen for Gen 2 is a gear reduction on the pan axis: the printed <a href="cycloidal-drive.html">10:1 cycloidal reducer</a>, which multiplies torque, cuts the reflected inertia by 100&times; and moves the motor out of the sticky low-speed range.</li>
+    <li><strong>DEMO and ULTRA profiles</strong> still need the tuning FAST received. ULTRA is torque-limited on yaw.</li>
+    <li>Higher-resolution output encoders (17&ndash;20 bit) on both axes, hardware e-stop and limit switches, and cable routing for the full yaw range.</li>
+  </ul>
+
+  <div class="stack">
+    <span class="chip">ODrive S1</span><span class="chip">Teensy 4.1</span><span class="chip">BLDC</span><span class="chip">CAN</span><span class="chip">Friction compensation</span><span class="chip">Controller tuning</span><span class="chip">Python</span>
+  </div>
+
+  <p style="margin-top:40px"><a href="optical-communication.html">&larr; Back</a></p>
 </div>
 
 <footer class="wrap">
   <span>&copy; 2026 Sovin D Herzlinger</span>
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>

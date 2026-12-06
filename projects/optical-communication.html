@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Single-Photon Optical Communication — Sovin D Herzlinger</title>
 <meta name="description" content="Free-space optical communication in the photon-starved regime — where the receiver counts individual photons rather than measuring a continuous optical power.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -23,7 +23,7 @@
 
   <p class="eyebrow">Senior design &middot; With a national research lab &middot; Sept 2026 &ndash; present</p>
   <h1>Single-Photon Optical Communication</h1>
-  <p><span class="tag live" style="margin-left:0">Ongoing</span></p>
+  <p><span class="tag live" style="margin-left:0">Work in progress</span></p>
   <p>Free-space optical communication in the photon-starved regime &mdash; where the receiver counts individual photons rather than measuring a continuous optical power. Detecting single photons is what makes an optical link work across distances and power budgets where a conventional receiver would see nothing at all, which is why it underpins deep-space optical communication and quantum key distribution (QKD).</p>
   <p>The project works from a published drone-based QKD experiment (<a href="https://arxiv.org/abs/2505.17587">arXiv:2505.17587</a>), partnered with a national research lab and another university team, over an ~18-month runway. The long-term goal is a link where one terminal flies on a drone.</p>
 
@@ -32,6 +32,59 @@
     <tr><td>December goal</td><td>Two ground terminals 5&nbsp;m apart holding a closed-loop 850&nbsp;nm free-space link, with bit error rate measured on an FPGA</td></tr>
     <tr><td>Strategy</td><td>Prove the classical optical link and the pointing first; entangled photons and the full QKD protocol come after</td></tr>
   </table>
+
+  <h2>System architecture <span style="font-size:14px;font-weight:500;color:var(--text-mute)">&middot; work in progress</span></h2>
+  <p>Both terminals are symmetric. The quantum signal and the pointing beacons share one optical path and are separated by wavelength; pointing is handed down three stages, each only needing to land the beam inside the next stage&rsquo;s capture range.</p>
+  <figure style="margin:20px 0 28px">
+  <svg viewBox="0 0 860 400" role="img" aria-label="Architecture of the single-photon optical link: transmitter terminal, free-space channel, and receiver terminal with wavelength-split detection and three-stage pointing" style="width:100%;height:auto;color:var(--text);font-family:inherit">
+    <defs><marker id="oa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <rect x="10" y="40" width="230" height="300" rx="10" opacity=".55"/>
+      <rect x="620" y="40" width="230" height="300" rx="10" opacity=".55"/>
+      <rect x="30" y="80" width="190" height="70" rx="6"/>
+      <rect x="30" y="180" width="190" height="56" rx="6"/>
+      <rect x="640" y="70" width="190" height="56" rx="6"/>
+      <rect x="640" y="150" width="190" height="56" rx="6"/>
+      <rect x="640" y="230" width="190" height="56" rx="6"/>
+      <rect x="330" y="140" width="200" height="70" rx="6" stroke-dasharray="5 4"/>
+      <line x1="220" y1="115" x2="330" y2="165" marker-end="url(#oa)"/>
+      <line x1="220" y1="208" x2="330" y2="190" marker-end="url(#oa)"/>
+      <line x1="530" y1="168" x2="640" y2="98" marker-end="url(#oa)"/>
+      <line x1="530" y1="175" x2="640" y2="178" marker-end="url(#oa)"/>
+      <line x1="530" y1="183" x2="640" y2="258" marker-end="url(#oa)"/>
+      <path d="M735 286 C735 330 600 360 470 360 C300 360 160 330 125 236" stroke-dasharray="4 4" opacity=".7" marker-end="url(#oa)"/>
+    </g>
+    <g font-size="13" fill="currentColor" text-anchor="middle">
+      <text x="125" y="30" font-weight="650">Transmitter terminal</text>
+      <text x="735" y="30" font-weight="650">Receiver terminal</text>
+      <text x="125" y="105">Polarization encoder</text>
+      <text x="125" y="123" font-size="11.5" opacity=".75">2 LEDs &rarr; PBS &rarr; &lambda;/4 at 45&deg;</text>
+      <text x="125" y="140" font-size="11.5" opacity=".75">circular states, 656 nm</text>
+      <text x="125" y="204">Pointing beacons</text>
+      <text x="125" y="222" font-size="11.5" opacity=".75">520 / 705 nm fine &middot; 850 nm IR</text>
+      <text x="430" y="170">Free-space channel</text>
+      <text x="430" y="188" font-size="11.5" opacity=".75">split by wavelength</text>
+      <text x="430" y="203" font-size="11.5" opacity=".75">(dichroic mirrors)</text>
+      <text x="735" y="94">Single-photon detection</text>
+      <text x="735" y="112" font-size="11.5" opacity=".75">656 nm quantum channel</text>
+      <text x="735" y="174">Fine: quadrant PD &rarr; FSM</text>
+      <text x="735" y="192" font-size="11.5" opacity=".75">8% pickoff, ~800 Hz loop</text>
+      <text x="735" y="254">Medium/coarse &rarr; gimbal</text>
+      <text x="735" y="272" font-size="11.5" opacity=".75">NIR beacon camera, RTK GPS</text>
+      <text x="430" y="378" font-size="11.5" opacity=".75">same three-stage pointing on both terminals</text>
+    </g>
+  </svg>
+  <figcaption style="font-size:13px;color:var(--text-mute);margin-top:8px">Target architecture, based on the reference system we&rsquo;re replicating. The bench version below is the first step.</figcaption>
+  </figure>
+
+  <h2>The reference system</h2>
+  <p>The target is to replicate a published drone-based QKD result &mdash; the optical link, the pointing, the protocol and the security analysis &mdash; not just an engineering demo. In that paper:</p>
+  <ul class="detail-list">
+    <li>The quantum channel is at <strong>656&nbsp;nm</strong>, with fine-track beacons at 520 and 705&nbsp;nm and coarse NIR beacons at 850&nbsp;nm. Beacons and data are separated by wavelength with dichroic mirrors, not by polarization.</li>
+    <li>The transmitter combines two LEDs on a polarizing beam splitter into orthogonal linear states, and a quarter-wave plate at 45&deg; turns them into right and left circular states. Circular encoding is unaffected by roll about the beam axis, which is why <strong>a two-axis gimbal is enough</strong>.</li>
+    <li>Pointing is two-stage: the gimbal at roughly <strong>100&ndash;200&nbsp;Hz</strong> for coarse pointing, and a fast steering mirror closed on a position-sensitive detector at <strong>800&nbsp;Hz</strong> for fine pointing.</li>
+  </ul>
+  <p>The protocol side (BB84, QBER as both an engineering and a security metric, decoy states, sifting, error correction, privacy amplification, authentication) is deliberately deferred until the classical link and pointing work.</p>
 
   <h2>Why it has to be so precise</h2>
   <p>When the signal is counted one photon at a time, there is no margin to waste. A conventional receiver can afford to lose a fraction of a bright beam; a single-photon link cannot, because every photon that misses the detector is information that never arrives. The light has to be steered onto a very small target &mdash; a detector&rsquo;s active area or the core of a single-mode fiber, only a few micrometres across &mdash; and held there.</p>
@@ -52,6 +105,34 @@
     <li>The receive FSM catches it; an <strong>8% pickoff</strong> feeds the fine-pointing sensor and the other 92% goes to the detection chain.</li>
     <li>An <strong>FPGA</strong> recovers the timing from the clock pulses, decodes the data and measures the bit error rate.</li>
   </ol>
+  <figure>
+    <svg viewBox="0 0 720 170" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Bench link: two 850 nm lasers into a 99 to 1 fiber combiner, a transmit mirror, free space, a receive mirror, an 8 percent pickoff to a fine-pointing sensor and 92 percent to the FPGA detection chain" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="currentColor">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="8" y="14" width="96" height="38" rx="6"/><rect x="8" y="76" width="96" height="38" rx="6"/>
+        <rect x="150" y="40" width="96" height="48" rx="6"/>
+        <rect x="290" y="40" width="80" height="48" rx="6"/>
+        <rect x="416" y="40" width="80" height="48" rx="6"/>
+        <rect x="548" y="8" width="160" height="38" rx="6"/><rect x="548" y="98" width="160" height="50" rx="6"/>
+        <path d="M104 33 L127 33 L127 56 L150 56"/><path d="M104 95 L127 95 L127 72 L150 72"/>
+        <line x1="246" y1="64" x2="290" y2="64" marker-end="url(#ar2)"/>
+        <line x1="370" y1="64" x2="416" y2="64" marker-end="url(#ar2)" stroke-dasharray="5 4"/>
+        <path d="M496 64 L522 64 L522 27 L548 27" marker-end="url(#ar2)"/><path d="M496 64 L522 64 L522 123 L548 123" marker-end="url(#ar2)"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="56" y="31">850 nm laser</text><text x="56" y="45" font-size="10">clock</text>
+        <text x="56" y="93">850 nm laser</text><text x="56" y="107" font-size="10">data</text>
+        <text x="198" y="61">99:1 fiber</text><text x="198" y="75">combiner</text>
+        <text x="330" y="61">TX FSM</text><text x="330" y="75" font-size="10">steering</text>
+        <text x="456" y="61">RX FSM</text><text x="456" y="75" font-size="10">capture</text>
+        <text x="628" y="31">fine-pointing sensor</text>
+        <text x="628" y="119">FPGA: timing,</text><text x="628" y="134">decode, BER</text>
+        <text x="393" y="108" font-size="10">free space</text>
+        <text x="536" y="50" font-size="10" text-anchor="end">8%</text><text x="536" y="141" font-size="10" text-anchor="end">92%</text>
+      </g>
+    </svg>
+    <figcaption>December bench link. The clock channel is 99% of the light and the data channel 1%.</figcaption>
+  </figure>
   <p>Data uses binary <strong>pulse-position modulation</strong>: an early pulse in a time slot is one bit value, a late pulse the other. With one clock pulse per <em>N</em> data frames of length <em>T</em>, the data rate is <em>R</em> = <em>N</em> / ((<em>N</em>+1)&nbsp;<em>T</em>).</p>
 
   <h2>Pointing, acquisition and tracking</h2>
@@ -71,10 +152,31 @@
   <ul class="detail-list">
     <li>The onboard 12-bit encoder resolves 2&pi;/2<sup>12</sup> &asymp; 1.53&nbsp;mrad per count &mdash; enough for the coarse role, because the outer loop closes on the camera and corrects absolute encoder error away.</li>
     <li>The real risk is slop the motor-side encoder can&rsquo;t see. The plan adds 14-bit load-side encoders if the pitch-axis rebuild measurement shows load-side error.</li>
+    <li>The onboard encoder is the same 12-bit part on both axes. Because the outer loop closes on the camera, its absolute accuracy is corrected away; what it cannot see is slop downstream of the motor, which is why the load-side encoder is conditional on a measurement rather than assumed. Magnetic gearing for extra resolution was ruled out because it is incompatible with ODrive commutation.</li>
+    <li>Measured on the first stand (yaw): 20&deg; steps land within 0.04&deg; (about 0.7&nbsp;mrad), slow tracking error is 4.9&nbsp;mrad RMS with 15&nbsp;mrad peaks at direction reversals. A fast steering mirror with about &plusmn;20&nbsp;mrad of optical range covers all of that, with a slow offload loop (about 0.5&ndash;2&nbsp;Hz) keeping the mirror centred. The tuning work is written up on the <a href="gimbal.html">gimbal page</a>.</li>
   </ul>
+
+  <h2>The cycloidal gearbox</h2>
+  <p>The gimbal&rsquo;s pan axis gets a 3D-printed <strong>10:1 cycloidal reducer</strong> mounted directly on its ODrive M8325s motor. It fixes what limited Gen 1: ten times the torque, a hundredth of the reflected inertia, and a motor kept out of its sticky low-speed range, which is where the remaining pointing error came from.</p>
+  <div class="detail-top"><div class="build-media" style="grid-template-columns:1fr"><figure class="sim"><video src="../assets/img/cycloid-sim.mp4?v=2" poster="../assets/img/cycloid-sim.jpg?v=2" autoplay loop muted playsinline preload="metadata" aria-label="Simulation of the 10:1 cycloidal reducer: the cycloid disc wobbles on the eccentric input while the output turns once for every ten input turns" style="aspect-ratio:16/10"></video><figcaption>The reducer in simulation: one output turn per ten input turns</figcaption></figure></div></div>
+  <table class="kv">
+    <tr><td>Reduction</td><td class="num">10:1 (10 lobes on the disc, 11 ring rollers)</td></tr>
+    <tr><td>Size</td><td class="num">&Oslash;122&nbsp;mm housing, 1.5&nbsp;mm eccentricity</td></tr>
+    <tr><td>Bearings</td><td class="num">11 &times; 624 ring rollers, 8 output pins on 693s, 6808s on input and output</td></tr>
+    <tr><td>Design</td><td class="num">Parametric generator (Python, build123d) that builds every part as solid CAD and checks the assembly for collisions through a full input turn</td></tr>
+  </table>
+  <p><a href="cycloidal-drive.html">Full gearbox design, generator and assembly notes &rarr;</a></p>
 
   <h2>Running the project</h2>
   <p>The build is organised into three workstreams &mdash; <strong>gimbal mechanical</strong>, <strong>pointing and controls software</strong>, and <strong>optical bench and comms</strong> &mdash; each with a lead, a bill of materials and a task list tied to one Gantt chart. The critical path runs through optics procurement, not the gimbals.</p>
+
+  <h2>Risks and open items</h2>
+  <p>Still in progress: we&rsquo;re actively working on it. The biggest near-term risk is optics lead time; the biggest long-term gap is everything between a classical link and real QKD.</p>
+  <ul class="detail-list">
+    <li><strong>Near term:</strong> laser, driver and combiner lead times slipping the December demo; the second team&rsquo;s gimbal behaving differently under the optical payload; the angle-in / angle-out interface not being defined before the acquisition state machine; the NIR camera and beacon not yet selected.</li>
+    <li><strong>Not yet on the board:</strong> single-photon detectors (long lead), time tagging and synchronization, sifting / error correction / privacy amplification, hardware random-number generation and decoy states, source characterization, link budget, laser safety and regulatory approval, flight integration, and a staged test plan.</li>
+    <li><strong>Open decisions:</strong> quadrant photodiode or position-sensitive detector for the fine stage; confirming the reference paper and the intended protocol.</li>
+  </ul>
 
   <h2>In the lab</h2>
   <div class="photo-grid"><a href="../assets/img/qc-optics-table.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/qc-optics-table.jpg" alt="Optics table in the lab with mirrors on posts, a labelled alignment laser, a BBO crystal on blue tape, a zero-order half-wave plate, a rotation stage and a fiber power meter" loading="lazy"><figcaption>Optics table: alignment laser, BBO crystal and half-wave plate</figcaption></figure></a><a href="../assets/img/qc-gimbal.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3" src="../assets/img/qc-gimbal.jpg" alt="Large 3D-printed two-axis gimbal with dark-grey arms, carbon tubes and blue clamps on a bench, with a Teensy breadboard, joystick and bench power supply" loading="lazy"><figcaption>Two-axis gimbal on the bench, with a Teensy and joystick</figcaption></figure></a><a href="../assets/img/qc-gimbal-plate.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/qc-gimbal-plate.jpg" alt="The same gimbal with an optical breadboard plate mounted on top" loading="lazy"><figcaption>Gimbal with an optical breadboard plate mounted</figcaption></figure></a></div>
@@ -91,5 +193,6 @@
   <span>&copy; 2026 Sovin D Herzlinger</span>
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>

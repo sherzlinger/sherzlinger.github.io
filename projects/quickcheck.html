@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuickCheck — Sovin D Herzlinger</title>
 <meta name="description" content="A campus club platform for Cal Poly Pomona: native iOS on Expo, Supabase Postgres, and per-club authorization enforced by row-level security instead of app code.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -47,7 +47,7 @@
     <tr><td>Backend</td><td>Supabase — Postgres with row-level security, SECURITY DEFINER RPCs, Realtime, Deno edge functions</td></tr>
     <tr><td>Auth</td><td>Supabase Auth (email/password); roles are per&nbsp;(user,&nbsp;club), not per account</td></tr>
     <tr><td>Data access</td><td>One module, <strong>src/services/db.js</strong> — screens never touch the Supabase client</td></tr>
-    <tr><td>Schema</td><td>34 SQL migrations, applied in filename order, each one a written argument for itself</td></tr>
+    <tr><td>Schema</td><td>35 SQL migrations (0006&ndash;0043), applied in filename order, each one a written argument for itself</td></tr>
     <tr><td>Distribution</td><td>TestFlight, <strong>com.sherzlinger.quickcheck</strong>, version 2.2.0</td></tr>
   </table>
 
@@ -58,6 +58,8 @@
   <h2>Architecture</h2>
   <p>There is no server of mine in the app's request path. A screen calls a function in <strong>db.js</strong>, that function calls Supabase, and Postgres decides whether the row may be read or written. That module is also a translation layer: the app was ported from Firestore, so it maps camelCase to snake_case both ways and keeps the old function names and return shapes, which is why the screens didn't change during the port.</p>
   <p>Two client details are load-bearing and non-obvious. The Supabase client is created with an explicit <strong>processLock</strong>; supabase-js otherwise auto-selects <strong>navigator.locks</strong>, which is broken under Hermes, and <strong>getSession()</strong> then never resolves — the app hangs on the splash screen forever. And the publishable anon key ships inside the app on purpose: every table is RLS-guarded, so what a request can reach is decided by the caller's JWT and the policies, not by the key's secrecy.</p>
+
+  <figure style="margin:24px 0"><svg viewBox="0 0 480 392" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Request path: app screens call one data module, which calls Supabase with the signed-in user token; Postgres decides with row-level security, SECURITY DEFINER functions and triggers; anonymous visitors use two edge functions with the publishable key only" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="currentColor"><defs><marker id="q1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="10" y="8" width="460" height="40" rx="6"/><rect x="10" y="72" width="460" height="44" rx="6"/><rect x="10" y="140" width="460" height="40" rx="6"/><rect x="10" y="212" width="146" height="70" rx="6"/><rect x="167" y="212" width="146" height="70" rx="6"/><rect x="324" y="212" width="146" height="70" rx="6"/><rect x="10" y="328" width="460" height="50" rx="6"/><line x1="240" y1="48" x2="240" y2="72" marker-end="url(#q1)"/><line x1="240" y1="116" x2="240" y2="140" marker-end="url(#q1)"/><line x1="240" y1="180" x2="240" y2="212" marker-end="url(#q1)"/><line x1="240" y1="328" x2="240" y2="282" marker-end="url(#q1)"/></g><g text-anchor="middle"><text x="240.0" y="32.0">App screens (Expo Router, 35 screens)</text><text x="240.0" y="90.5">src/services/db.js</text><text x="240.0" y="105.5" font-size="10.5">the only module that talks to Supabase</text><text x="240.0" y="164.0">supabase-js · the signed-in user JWT</text><text x="83.0" y="236.0">RLS policies</text><text x="83.0" y="251.0" font-size="10.5">17 public tables</text><text x="83.0" y="266.0" font-size="10.5">all enabled</text><text x="240.0" y="236.0">SECURITY DEFINER</text><text x="240.0" y="251.0" font-size="10.5">helpers + RPCs</text><text x="240.0" y="266.0" font-size="10.5">has_membership()</text><text x="397.0" y="236.0">Triggers</text><text x="397.0" y="251.0" font-size="10.5">profile and</text><text x="397.0" y="266.0" font-size="10.5">membership rows</text><text x="240.0" y="349.5">Anonymous web: join QR + guest check-in</text><text x="240.0" y="364.5" font-size="10.5">2 edge functions · publishable key only</text><text x="250" y="198" font-size="10.5" text-anchor="start">Postgres decides</text><text x="250" y="310" font-size="10.5" text-anchor="start">narrow functions only</text></g></svg><figcaption style="font-size:13px;color:var(--text-mute);margin-top:8px">Request path. There is no server of mine between the app and the database; the policies are the server.</figcaption></figure>
 
   <h2>The data model, and where roles live</h2>
   <p>The interesting table is <strong>memberships</strong>: one row per (user, club) pair, carrying that pair's own role — <strong>member</strong>, <strong>treasurer</strong> or <strong>admin</strong> — plus an active/removed status and a unique constraint on (user_id, org_id). One account can be an admin of one club and a plain member of another, and every check is scoped to the club being acted on.</p>
@@ -76,6 +78,34 @@
   <h2>Shipping against a backend every build shares</h2>
   <p>There is no version gate between the database and the app: a migration that tightens a policy affects the build already in a tester's pocket, immediately. That drives the migration style. New rules are added as <em>permissive</em> policies rather than rewrites, since Postgres OR-combines them — adding one can widen access but never break what already works. RPC overloads a shipped build still calls stay alive, because a dropped function is a crash where a refusal would have been a message. So when review found the legacy two-argument <strong>set_member_role</strong> bypassing a newer guard — the one refusing to demote a club's last admin, an unrecoverable state since every recovery path itself needs an admin — I rewrote its body to delegate to the guarded version rather than deleting it.</p>
 
+  <h2>The security review</h2>
+  <p>Two AI reviewers swept the live backend and the client bundle in parallel, and I reproduced every backend finding against the live database inside an aborted transaction, as a real signed-in user, before changing anything. Result: <strong>0 critical, 4 high, 6 medium, 10 low</strong>. All four highs were fixed the same day in one migration, and re-verified the same way:</p>
+  <table class="kv">
+    <tr><td>Acting as</td><td>Action</td><td class="num">Result after the fix</td></tr>
+    <tr><td>plain member</td><td>delete own check-in</td><td class="num">0 rows (was 1)</td></tr>
+    <tr><td>plain member</td><td>insert an event</td><td class="num">blocked</td></tr>
+    <tr><td>plain member</td><td>set own role to admin</td><td class="num">blocked</td></tr>
+    <tr><td>treasurer</td><td>write events</td><td class="num">blocked</td></tr>
+    <tr><td>treasurer</td><td>read events, write money</td><td class="num">still works</td></tr>
+    <tr><td>admin</td><td>delete a check-in, write events</td><td class="num">still works</td></tr>
+  </table>
+  <ul>
+    <li><strong>A link opened with no scheme check.</strong> The one finding that needed no database mistake: a club could store a <code class="inline">javascript:</code> URL. Links now go through the URL constructor, https only, validated on save and <em>re-checked before every open</em>, because rows written earlier are still unvalidated.</li>
+    <li><strong>Members could delete their own check-ins</strong>: a policy clause had no role check. Replaced with a staff-only policy, which also fixed a latent multi-club bug for staff of a secondary club.</li>
+    <li><strong>Treasurers had full event write.</strong> Split into an admin-only ALL policy and a staff SELECT policy, because finance reports need to read events.</li>
+    <li><strong>Role self-escalation</strong> pinned with a WITH CHECK, as described above.</li>
+    <li>Two screens fetched before checking the viewer&rsquo;s role, and two had no client check at all. Now they gate the fetch and render a locked state. The client check is only a courtesy, since RLS is the real gate.</li>
+  </ul>
+  <p>Confirmed clean: RLS enabled on all 17 public tables, anonymous callers cannot read the prospect list, the receipt storage bucket is scoped per club and per user, no committed secrets beyond the intentionally public key, safe QR parsing, no web views or eval. A follow-up closed the last-admin gap (a club&rsquo;s only admin cannot be demoted or removed, in all four paths including the legacy overloads) across migrations 0037&ndash;0042.</p>
+
+  <h2>What testers changed</h2>
+  <p>Two rounds of external TestFlight feedback produced decisions I wrote down so a future change does not silently reverse them.</p>
+  <ul>
+    <li><strong>The Apple zoom transition is gone app-wide.</strong> It cost a native layout crash, a mismeasured hero, a calendar that jumped into place, and a navigation bar that vanished after a cancelled interactive dismiss, which lives inside the native transition and cannot be patched from JavaScript.</li>
+    <li><strong>Dark mode is dark grey, not black</strong>: the whole elevation ladder moves one rung (page, cards, raised surfaces), because lifting the page alone collapses cards into it. A related bug, light peeking through dark mode, came from three layers under the screens that all defaulted to light: the native window, the navigation container and the root view.</li>
+    <li><strong>My Dues is one merged statement for every club</strong>, with totals summed per club and then added, so overpaying one club never cancels another&rsquo;s debt.</li>
+  </ul>
+
   <div class="note">
     <strong>On tooling and review:</strong> I used Claude while building this, and had two AI reviewers sweep the backend policies and the client bundle in parallel. Every backend finding was reproduced against the live database inside an aborted transaction before I touched anything. The fixes are mine; so are the schema design, the multi-club model and the debugging.
   </div>
@@ -88,5 +118,6 @@
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
 
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>

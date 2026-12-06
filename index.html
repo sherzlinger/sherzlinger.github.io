@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://sherzlinger.github.io/assets/img/og.png">
 <meta name="theme-color" content="#0b0d11">
 <script>document.documentElement.classList.add("js");</script>
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body class="home">
@@ -68,12 +68,12 @@
   <div class="wrap">
     <h2 class="sec-title reveal" id="research">Experience &amp; research</h2>
     <ol class="timeline">
-      <li class="t-item reveal" id="optical">
+      <li class="t-item reveal" id="startup">
         <span class="t-dot" aria-hidden="true"></span>
-        <span class="t-when">Sept 2026 &ndash; present</span>
-        <h3><a href="projects/optical-communication.html">Single-Photon Optical Communication</a></h3>
-        <p class="t-org">Research &middot; National research lab</p>
-        <p class="t-line">Free-space optical links where the receiver counts individual photons.</p>
+        <span class="t-when">Apr 2025 &ndash; present</span>
+        <h3><a href="projects/systems-engineer.html">Systems Engineer</a></h3>
+        <p class="t-org">Stealth RF startup</p>
+        <p class="t-line">Systems engineering across a wider scope than the title suggests.</p>
       </li>
       <li class="t-item reveal" id="stimulation">
         <span class="t-dot" aria-hidden="true"></span>
@@ -82,12 +82,12 @@
         <p class="t-org">Researcher &middot; Casa Colina Hospital</p>
         <p class="t-line">A custom transcutaneous spinal cord stimulation device for stroke rehabilitation.</p>
       </li>
-      <li class="t-item reveal" id="startup">
+      <li class="t-item reveal" id="optical">
         <span class="t-dot" aria-hidden="true"></span>
-        <span class="t-when">Apr 2025 &ndash; present</span>
-        <h3><a href="projects/systems-engineer.html">Systems Engineer</a></h3>
-        <p class="t-org">Stealth RF startup</p>
-        <p class="t-line">Systems engineering across a wider scope than the title suggests.</p>
+        <span class="t-when">Sept 2026 &ndash; present</span>
+        <h3><a href="projects/optical-communication.html">Single-Photon Optical Communication</a></h3>
+        <p class="t-org">Research &middot; National research lab</p>
+        <p class="t-line">Free-space optical links where the receiver counts individual photons.</p>
       </li>
     </ol>
   </div>
@@ -108,6 +108,15 @@
           <p class="meta">Autonomous vehicles course &middot; Fall 2026</p>
         </div>
       </article>
+      <article class="card reveal" id="optics">
+        <div class="media"><img src="assets/img/qc-optics-table.jpg" style="object-position:50% 45%" alt="The optics table for the single-photon link: alignment laser, mirrors on posts, a BBO crystal and a half-wave plate" loading="lazy"></div>
+        <div class="card-body">
+          <p class="key">Single photons &middot; 3-stage pointing</p>
+          <h3><a href="projects/optical-communication.html">Single-Photon Optical Communication</a></h3>
+          <p class="card-text">A free-space optical link that counts individual photons, with a two-axis gimbal and fast steering mirror for pointing.</p>
+          <p class="meta">Research &middot; work in progress</p>
+        </div>
+      </article>
       <article class="card reveal" id="pendulum">
         <div class="media"><img src="assets/img/pendulum.jpg?v=4" style="object-position:50% 60%" alt="The inverted pendulum rig: a linear rail with a belt-driven cart on a 3D-printed truss base, wired to the motor and encoder"></div>
         <div class="card-body">
@@ -115,15 +124,6 @@
           <h3><a href="projects/inverted-pendulum.html">Inverted Pendulum</a></h3>
           <p class="card-text">A 750&nbsp;mm cart-pole balanced by LQR across two Teensys over CAN.</p>
           <p class="meta">Controls lab design project &middot; Mar &ndash; May 2026</p>
-        </div>
-      </article>
-      <article class="card reveal" id="cycloidal">
-        <div class="media"><video src="assets/img/cycloid-sim.mp4" poster="assets/img/cycloid-sim.jpg?v=2" muted loop playsinline preload="metadata" data-autoplay style="object-position:50% 30%" aria-label="Simulation of the 10:1 cycloidal reducer"></video></div>
-        <div class="card-body">
-          <p class="key">10:1 reduction</p>
-          <h3><a href="projects/cycloidal-drive.html">Cycloidal Drive</a></h3>
-          <p class="card-text">A 3D-printed reducer for a pan axis, mounted on an ODrive M8325s.</p>
-          <p class="meta">Team project &middot; Built</p>
         </div>
       </article>
       <article class="card reveal" id="quickcheck">
@@ -161,53 +161,15 @@
       <article class="card reveal" id="noop">
         <div class="media device">
           <div class="device-strip">
-            <img src="assets/img/noop-home.jpg?v=1" alt="Design mockup of the NOOP home screen with sleep, recovery and strain dials, using sample values" loading="lazy">
-            <img src="assets/img/noop-sleep.jpg?v=1" alt="Design mockup of the NOOP sleep tab with a sleep-stage hypnogram, using sample values" loading="lazy">
+            <img src="assets/img/noop-v2-home.jpg?v=1" alt="The current NOOP app home screen: Alignment score with Rest, Charge and Effort rings, showing generated sample data" loading="lazy">
+            <img src="assets/img/noop-v2-sleep.jpg?v=1" alt="The current NOOP app sleep screen: Rest score, hours vs. needed and consistency, showing generated sample data" loading="lazy">
           </div>
         </div>
         <div class="card-body">
           <p class="key">BLE &middot; iOS</p>
           <h3><a href="projects/noop.html">NOOP</a></h3>
           <p class="card-text">My fork of an open-source app that reads a WHOOP strap directly over Bluetooth.</p>
-          <p class="meta">Personal project &middot; in development</p>
-        </div>
-      </article>
-      <article class="card reveal" id="aeon">
-        <div class="media device">
-          <div class="device-strip">
-            <img src="assets/img/aeon.png" alt="The AEON tab of my iOS app, showing live home-server telemetry, a particle orb and a voice input bar" loading="lazy">
-          </div>
-        </div>
-        <div class="card-body">
-          <p class="key">Self-hosted</p>
-          <h3><a href="projects/aeon.html">AEON</a></h3>
-          <p class="card-text">A personal AI assistant on my own home server, so my data stays on it.</p>
-          <p class="meta">Personal project &middot; running daily</p>
-        </div>
-      </article>
-      <article class="card reveal" id="fpv">
-        <div class="media"><img src="assets/img/drone-1.jpg?v=1" style="object-position:50% 85%" alt="The 5-inch FPV quad packed in its case with batteries and props" loading="lazy"></div>
-        <div class="card-body">
-          <p class="key">5-inch quad</p>
-          <h3><a href="projects/fpv-drone.html">FPV Drone Build</a></h3>
-          <p class="card-text">Freestyle quad from a parts kit; ESC, FC, VTX and motors all hand-soldered.</p>
-          <p class="meta">Mechanical assembly &middot; electronics &middot; tuning</p>
-        </div>
-      </article>
-      <article class="card plain reveal" id="gimbal">
-        <div class="card-body">
-          <p class="key">Direct drive &middot; 2 axes</p>
-          <h3><a href="projects/gimbal.html">Two-Axis Camera Gimbal</a></h3>
-          <p class="card-text">A pointing platform for the optical communication work, built for precise tracking.</p>
-          <p class="meta">Design study</p>
-        </div>
-      </article>
-      <article class="card plain reveal" id="server">
-        <div class="card-body">
-          <p class="key">Live</p>
-          <h3><a href="projects/server-infrastructure.html">Self-Hosted Server</a></h3>
-          <p class="card-text">The home server everything else I build runs on, treated as production.</p>
-          <p class="meta">Solo &middot; systems and reliability</p>
+          <p class="meta">Personal project &middot; in daily use</p>
         </div>
       </article>
     </div>
@@ -223,9 +185,17 @@
       <div><dt>Simulation &amp; Analysis</dt><dd>Onshape Simulation (FEA), CoppeliaSim, MATLAB, NumPy / SciPy</dd></div>
       <div><dt>Fabrication</dt><dd>Aluminum fabrication, 3D printing, hand soldering, prototyping</dd></div>
       <div><dt>Software</dt><dd>C++, Python, TypeScript, Swift, Kotlin, React Native / Expo, FastAPI, PostgreSQL, Supabase, Linux, Git</dd></div>
+      <div><dt>Self-hosting &amp; Infrastructure</dt><dd>Raspberry Pi home server, Linux, Docker, systemd, Tailscale, UFW firewall, SQLite, automated verified backups</dd></div>
+      <div><dt>FPV Drones</dt><dd>5-inch freestyle quad build and soldering, Betaflight PID and rates tuning, ExpressLRS and TBS Crossfire radio links</dd></div>
       <div><dt>Coursework</dt><dd>Controls, Mechatronics, Introduction to Autonomous Vehicles</dd></div>
       <div id="certs"><dt>Certifications</dt><dd>SOLIDWORKS 2024 Essential Training <span class="dim">&middot; LinkedIn Learning &middot; Dec 2024 &middot; 10 hours</span><br>Career Skills Certificate — Electronics II <span class="dim">&middot; Precision Exams by YouScience &middot; Apr 2022</span></dd></div>
     </dl>
+    <!-- tools:start -->
+    <div class="tools reveal">
+      <h3 class="tools-title">Tools I&rsquo;ve used <span class="dim">&middot; click one to see the project</span></h3>
+      <div class="tool-list"><details class="tool" style="--i:0"><summary>3D printing<span class="n">2</span></summary><div class="tool-pop"><a href="projects/cycloidal-drive.html">Cycloidal gearbox (optical comms)</a><a href="projects/motonav.html">MotoNav</a></div></details><a class="tool" style="--i:1" href="projects/inverted-pendulum.html" title="Used in Inverted Pendulum">AS5600</a><a class="tool" style="--i:2" href="projects/motonav.html" title="Used in MotoNav">BLE</a><a class="tool" style="--i:3" href="projects/cycloidal-drive.html" title="Used in Cycloidal gearbox (optical comms)">build123d</a><details class="tool" style="--i:4"><summary>C++<span class="n">2</span></summary><div class="tool-pop"><a href="projects/inverted-pendulum.html">Inverted Pendulum</a><a href="projects/motonav.html">MotoNav</a></div></details><details class="tool" style="--i:5"><summary>CAN<span class="n">2</span></summary><div class="tool-pop"><a href="projects/gimbal.html">Gimbal (optical comms)</a><a href="projects/inverted-pendulum.html">Inverted Pendulum</a></div></details><a class="tool" style="--i:6" href="projects/autonomous-vehicle.html" title="Used in Autonomous Vehicle">CoppeliaSim</a><a class="tool" style="--i:7" href="projects/noop.html" title="Used in NOOP">CoreBluetooth</a><a class="tool" style="--i:8" href="projects/motonav.html" title="Used in MotoNav">ESP32</a><a class="tool" style="--i:9" href="projects/optical-communication.html" title="Used in Optical comms">FPGA</a><a class="tool" style="--i:10" href="projects/ppg-kalman.html" title="Used in Motion-Robust PPG">JavaScript</a><a class="tool" style="--i:11" href="projects/autonomous-vehicle.html" title="Used in Autonomous Vehicle">Jetson Orin Nano</a><a class="tool" style="--i:12" href="projects/motonav.html" title="Used in MotoNav">Kotlin</a><a class="tool" style="--i:13" href="projects/motonav.html" title="Used in MotoNav">Mapbox</a><a class="tool" style="--i:14" href="projects/autonomous-vehicle.html" title="Used in Autonomous Vehicle">OAK-D-W</a><details class="tool" style="--i:15"><summary>ODrive<span class="n">4</span></summary><div class="tool-pop"><a href="projects/autonomous-vehicle.html">Autonomous Vehicle</a><a href="projects/cycloidal-drive.html">Cycloidal gearbox (optical comms)</a><a href="projects/gimbal.html">Gimbal (optical comms)</a><a href="projects/inverted-pendulum.html">Inverted Pendulum</a></div></details><a class="tool" style="--i:16" href="projects/quickcheck.html" title="Used in QuickCheck">PostgreSQL</a><details class="tool" style="--i:17"><summary>Python<span class="n">4</span></summary><div class="tool-pop"><a href="projects/autonomous-vehicle.html">Autonomous Vehicle</a><a href="projects/cycloidal-drive.html">Cycloidal gearbox (optical comms)</a><a href="projects/gimbal.html">Gimbal (optical comms)</a><a href="projects/noop.html">NOOP</a></div></details><a class="tool" style="--i:18" href="projects/noop.html" title="Used in NOOP">Raspberry Pi</a><a class="tool" style="--i:19" href="projects/quickcheck.html" title="Used in QuickCheck">React Native / Expo</a><a class="tool" style="--i:20" href="projects/autonomous-vehicle.html" title="Used in Autonomous Vehicle">ROS 2</a><a class="tool" style="--i:21" href="projects/inverted-pendulum.html" title="Used in Inverted Pendulum">SOLIDWORKS</a><a class="tool" style="--i:22" href="projects/quickcheck.html" title="Used in QuickCheck">Supabase</a><details class="tool" style="--i:23"><summary>Swift<span class="n">2</span></summary><div class="tool-pop"><a href="projects/motonav.html">MotoNav</a><a href="projects/noop.html">NOOP</a></div></details><a class="tool" style="--i:24" href="projects/noop.html" title="Used in NOOP">SwiftUI</a><details class="tool" style="--i:25"><summary>Teensy<span class="n">3</span></summary><div class="tool-pop"><a href="projects/autonomous-vehicle.html">Autonomous Vehicle</a><a href="projects/gimbal.html">Gimbal (optical comms)</a><a href="projects/inverted-pendulum.html">Inverted Pendulum</a></div></details><a class="tool" style="--i:26" href="projects/quickcheck.html" title="Used in QuickCheck">TestFlight</a><a class="tool" style="--i:27" href="projects/cycloidal-drive.html" title="Used in Cycloidal gearbox (optical comms)">three.js</a><a class="tool" style="--i:28" href="projects/quickcheck.html" title="Used in QuickCheck">TypeScript</a><a class="tool" style="--i:29" href="projects/noop.html" title="Used in NOOP">XcodeGen</a></div>
+    </div>
+    <!-- tools:end -->
   </div>
 </section>
 
@@ -324,5 +294,6 @@
   }
 })();
 </script>
+<script src="assets/motion.js?v=2" defer></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Systems Engineer — Sovin D Herzlinger</title>
 <meta name="description" content="Systems engineering at an early-stage hardware company, across a wider scope than the title suggests.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -24,17 +24,30 @@
   <p class="eyebrow">Stealth RF startup &middot; Apr 2025 &ndash; present</p>
   <h1>Systems Engineer</h1>
   <p><span class="tag live" style="margin-left:0">Current</span></p>
-  <p>Systems engineering at an early-stage hardware company, across a wider scope than the title suggests.</p>
+  <p>Systems engineering at an early-stage hardware company, across a wider scope than the title suggests. The company is in stealth, so this page describes my role and the way I work, not the product.</p>
   <ul class="detail-list">
-            <li>Designed and prototyped a device from the ground up &mdash; mechanical design, fabrication, firmware and software.</li>
-            <li>Built out the engineering lab from scratch.</li>
-            <li>Contributed to core product research and development.</li>
-            <li>Collaborated with a small team of professional engineers.</li>
-          </ul>
-  <div class="stack">
-            <span class="chip">Mechanical design</span><span class="chip">Fabrication</span>
-            <span class="chip">Firmware</span><span class="chip">Prototyping</span>
-          </div>
+    <li>One of <strong>two electromechanical engineers</strong> on a small team, alongside professional engineers.</li>
+    <li>Co-built the full electromechanical system of a precision hardware product from the ground up: mechanical design, fabrication, firmware and software.</li>
+    <li>Built and equipped the engineering lab from scratch.</li>
+    <li>Wrote Python software that auto-tunes the product&rsquo;s PID control loops.</li>
+  </ul>
+  <div class="stack"><span class="chip">Mechanical design</span><span class="chip">Fabrication</span><span class="chip">Firmware</span><span class="chip">Python</span><span class="chip">PID tuning</span><span class="chip">Test planning</span></div>
+
+  <h2>Scope</h2>
+<table class="kv">
+    <tr><td>Role</td><td>Systems Engineer, April 2025 to present; one of two electromechanical engineers on a small team</td></tr>
+    <tr><td>Design and build</td><td>Mechanical design, fabrication, firmware and software for the product, from the ground up</td></tr>
+    <tr><td>Control</td><td>Python auto-tuning software for the PID loops, replacing manual gain tuning</td></tr>
+    <tr><td>Lab</td><td>Built and equipped the engineering lab from nothing: sourced the equipment and coordinated bids for specialised manufacturing</td></tr>
+    <tr><td>Test</td><td>Designed and ran test campaigns and presented the technical results to stakeholders</td></tr>
+    <tr><td>Team</td><td>Worked daily with professional engineers on core product research and development</td></tr>
+  </table>
+
+  <h2>How I work</h2>
+  <p><strong>Close the loop on tuning.</strong> A control loop tuned by hand drifts with whoever last touched it, so I moved gain tuning out of people&rsquo;s hands and into a script that tunes the loops the same way every time. The same habit shows in my own projects, such as the <a href="inverted-pendulum.html">inverted pendulum</a>, where the gains come from a model and are then checked against the hardware.</p>
+  <p><strong>Test as a campaign, not a spot check.</strong> Results become useful when a test is planned before it runs: what is varied, what is measured, what result would change a decision. I design the campaign, run it, and present the numbers to the people who have to decide from them.</p>
+  <p><strong>Build the lab so the work can be repeated.</strong> Setting up the lab meant deciding what equipment the team would need, buying it, and coordinating bids with outside manufacturers for parts we could not make ourselves. That is a systems job as much as an engineering one: the lab decides how fast the next design can be tested.</p>
+  <p><strong>One person across the stack.</strong> Because the team is small, one engineer carries a design from mechanics through firmware to software. That is the same breadth as my own builds, for example the <a href="autonomous-vehicle.html">autonomous vehicle</a>, where I was team lead across mechanical, electrical, software and sensors.</p>
 
   <p style="margin-top:40px"><a href="../index.html#startup">&larr; Back</a></p>
 </div>
@@ -43,5 +56,6 @@
   <span>&copy; 2026 Sovin D Herzlinger</span>
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>

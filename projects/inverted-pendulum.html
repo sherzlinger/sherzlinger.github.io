@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inverted Pendulum — Sovin D Herzlinger</title>
 <meta name="description" content="A cart-pole inverted pendulum built from scratch: a distributed two-Teensy CAN bus architecture running a 600 Hz distributed control loop on a velocity-commanded cart.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -26,7 +26,7 @@
   <p class="tagline" style="max-width:54ch">A cart-pole system built from scratch, balanced upright by an LQR controller running at 600&nbsp;Hz across two Teensy microcontrollers, driving an ODrive S1 over a CAN bus.</p>
 
   <section class="overview" style="padding:0;border:0">
-  <h2>Overview</h2>
+  <h2 id="overview" style="scroll-margin-top:72px">Overview</h2>
   <div class="detail-top"><div class="build-media"><figure class="sim"><img src="../assets/img/pendulum.jpg?v=4" alt="The inverted pendulum rig: a linear rail with a belt-driven cart on a 3D-printed truss base, wired to the motor and encoder"><figcaption>The rig</figcaption></figure><div class="build-photos"><a href="../assets/img/pendulum-rig.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/pendulum-rig.jpg" alt="The belt-driven cart on its linear rails, with the carbon-fiber pendulum rod hanging from the cart above the 3D-printed truss base" loading="lazy"><figcaption>Cart and pole</figcaption></figure></a><a href="../assets/img/pendulum-odrive.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/pendulum-odrive.jpg" alt="ODrive S1 motor controller mounted on the rig's printed frame, with its wiring" loading="lazy"><figcaption>ODrive S1</figcaption></figure></a><a href="../assets/img/pendulum-control-box.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/pendulum-control-box.jpg" alt="Open printed enclosure holding a perfboard with screw terminals and a DC-DC converter module" loading="lazy"><figcaption>Power enclosure</figcaption></figure></a><a href="../assets/img/pendulum-sensor-node.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/pendulum-sensor-node.jpg" alt="A hand holding a printed bracket with a perfboard and screw terminals, wired to the pendulum's angle encoder on the cart" loading="lazy"><figcaption>Encoder board</figcaption></figure></a></div></div></div>
   <p>A 750&nbsp;mm cart-pole system built from scratch, balanced upright by a linear-quadratic regulator running across two Teensy microcontrollers, driving an ODrive S1 over a CAN bus.</p>
   <ul class="detail-list">
@@ -41,8 +41,53 @@
           </div>
   </section>
 
+  <h2 id="architecture" style="scroll-margin-top:72px">System architecture</h2>
+  <p>Three nodes share one CAN bus: a <strong>Teensy 4.0 on the cart</strong> that measures the pendulum angle, a <strong>Teensy 4.1</strong> off the cart that runs the controller, and an <strong>ODrive S1</strong> that drives the cart motor. A computer connects to the Teensy 4.1 over USB serial for commands, live gain tuning and telemetry.</p>
+  <h3>Why distributed control</h3>
+  <p>The pendulum angle has to be measured at the pivot, which rides on a cart accelerating hard in both directions. Running analog sensor wiring the length of the rail on that cart is a good way to collect noise and eventually break a wire.</p>
+  <p>So the sensing happens where the sensor is. A <strong>Teensy 4.0 on the cart</strong> reads the AS5600 over I&sup2;C and publishes the angle on a CAN bus <strong>at 600 Hz</strong>. A <strong>Teensy 4.1</strong> off-cart receives it, reads cart position and velocity back from the ODrive on the same bus, runs the control law, and sends a velocity command. Three nodes, one differential pair, one cable to the moving part.</p>
+  <p>Both nodes run at 600 Hz, and they match on purpose. At lower rates the angle simply was not refreshing fast enough for the loop to hold the pendulum, so the sensor rate and the control rate were raised together &mdash; there is no benefit to closing a loop faster than the measurement it depends on, and no benefit to sampling faster than the loop consumes.</p>
+  <p>CAN earns its place here: differential signaling over twisted pair, with transceivers designed for electrically hostile environments, sharing one bus between two microcontrollers and a motor controller that already speaks it natively.</p>
 
-  <h2>The system</h2>
+  <figure>
+    <svg viewBox="0 0 720 200" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Block diagram: computer to the main Teensy 4.1 over USB serial; the Teensy 4.1, the cart Teensy 4.0 and the ODrive S1 share one CAN bus; the 4.0 reads the AS5600 over I2C; the ODrive drives the cart motor" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="currentColor">
+      <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="8" y="76" width="100" height="48" rx="6"/>
+        <rect x="190" y="76" width="130" height="48" rx="6"/>
+        <rect x="500" y="8" width="130" height="48" rx="6"/>
+        <rect x="500" y="144" width="130" height="48" rx="6"/>
+        <rect x="660" y="144" width="52" height="48" rx="6"/>
+        <rect x="660" y="8" width="52" height="48" rx="6"/>
+        <line x1="108" y1="100" x2="190" y2="100" marker-end="url(#ar3)"/><line x1="190" y1="100" x2="108" y2="100" marker-end="url(#ar3)"/>
+        <line x1="320" y1="100" x2="440" y2="100"/>
+        <line x1="440" y1="32" x2="440" y2="168" stroke-width="2.4"/>
+        <line x1="440" y1="32" x2="500" y2="32"/><line x1="440" y1="168" x2="500" y2="168" marker-end="url(#ar3)"/>
+        <line x1="630" y1="32" x2="660" y2="32" marker-end="url(#ar3)" transform="rotate(0)"/>
+        <line x1="630" y1="168" x2="660" y2="168" marker-end="url(#ar3)"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="58" y="97">Computer</text><text x="58" y="112" font-size="10">gains, telemetry</text>
+        <text x="255" y="97">Teensy 4.1</text><text x="255" y="112" font-size="10">600 Hz LQR</text>
+        <text x="565" y="29">Teensy 4.0</text><text x="565" y="44" font-size="10">on the cart</text>
+        <text x="565" y="165">ODrive S1</text><text x="565" y="180" font-size="10">velocity mode</text>
+        <text x="686" y="29" font-size="10">AS5600</text><text x="686" y="44" font-size="10">angle</text>
+        <text x="686" y="165" font-size="10">motor</text><text x="686" y="180" font-size="10">+ belt</text>
+        <text x="145" y="92" font-size="10">USB serial</text>
+        <text x="388" y="92" font-size="10">CAN bus</text><text x="388" y="107" font-size="10">1 Mbit/s</text>
+      </g>
+    </svg>
+    <figcaption>Angle at 600&nbsp;Hz arrives on CAN id 0x100; cart position and velocity come back from the ODrive on the same two wires.</figcaption>
+  </figure>
+
+  <h3>How the data flows</h3>
+  <ol class="detail-list">
+    <li>The AS5600 on the pendulum pivot is read by the cart Teensy 4.0 over I&sup2;C.</li>
+    <li>The Teensy 4.0 sends the angle on CAN id 0x100, 600 times a second.</li>
+    <li>The Teensy 4.1 combines it with cart position and velocity read back from the ODrive on the same bus, computes the LQR velocity command and sends it to the ODrive.</li>
+    <li>The ODrive spins the motor; the belt moves the cart, which moves the pivot, closing the loop.</li>
+  </ol>
+  <h3>The system at a glance</h3>
   <table class="kv">
     <tr><td>Rail</td><td class="num">750 mm, of which 500 mm is working travel (&plusmn;250 mm about center); the rest is safety margin</td></tr>
     <tr><td>Pendulum</td><td class="num">0.31 m rod, 19.07 g PETG, 4 bearings (38.5 g) at the tip</td></tr>
@@ -53,9 +98,82 @@
     <tr><td>Catch / drop window</td><td class="num">&plusmn;0.30 rad (17&deg;) to engage, &plusmn;0.50 rad to give up</td></tr>
   </table>
 
-  <p>The open-loop pendulum has an unstable pole at <strong>+5.82 rad/s</strong> — a time constant of about <strong>172 ms</strong>. That number sets the whole design budget: whatever the controller does, it has to do it meaningfully faster than the pendulum falls.</p>
 
-  <h2>Components</h2>
+  <h2 id="software" style="scroll-margin-top:72px">Software on the device</h2>
+  <p>Two microcontrollers each run their own firmware, written in C++ on the Teensy and using the <code class="inline">ACAN_T4</code> CAN library at 1&nbsp;Mbit/s. Both loops run at <strong>600&nbsp;Hz</strong> (a 1667&nbsp;&micro;s interval).</p>
+  <table class="kv">
+    <tr><td>Cart Teensy 4.0</td><td class="num">Reads the AS5600 over I&sup2;C (400&nbsp;kHz), unwraps the 12-bit reading into a continuous angle in radians, and sends it on CAN id 0x100 with a message counter, 600 times a second.</td></tr>
+    <tr><td>Main Teensy 4.1</td><td class="num">Receives the angle, reads the ODrive&rsquo;s position and velocity, runs the mode state machine, the trajectory moves and the 600&nbsp;Hz LQR loop, and sends commands to the ODrive. Also takes the serial commands from the computer.</td></tr>
+    <tr><td>Build</td><td class="num">The 4.1 firmware is a PlatformIO project (Arduino framework, <code class="inline">acan_t4</code> library); the 4.0 firmware is an Arduino sketch using an AS5600 library.</td></tr>
+    <tr><td>Missed frames</td><td class="num">The message counter in every angle frame lets the 4.1 count dropped frames.</td></tr>
+  </table>
+  <h3>Mode state machine and loop</h3>
+  <p>The Teensy 4.1 runs a four-mode state machine:</p>
+  <ul>
+    <li><strong>IDLE</strong> — motor disarmed.</li>
+    <li><strong>MANUAL</strong> — trapezoidal-trajectory moves for homing and calibration.</li>
+    <li><strong>ARMED</strong> — cart holds position while the pendulum is raised by hand.</li>
+    <li><strong>BALANCING</strong> — the 600 Hz LQR loop takes over, and hands back to ARMED if the angle leaves the drop window or the cart runs out of working rail.</li>
+  </ul>
+  <p>Bringing it up follows a fixed sequence. In <strong>MANUAL</strong> I zero both x and &theta; with the pendulum hanging perfectly straight down, which gives the angle a known reference; then I drive the cart to 250 mm, the center of the working rail, so it has equal room to run in either direction. Then <strong>ARM</strong>, and lift the pendulum up by hand &mdash; once it enters the catch window the controller takes it.</p>
+  <p>Angular velocity isn't measured. It's finite-differenced from successive angle readings and smoothed with a first-order low-pass filter — enough to stop encoder quantization being amplified into the derivative term without adding so much lag that the loop destabilizes.</p>
+  <h3>Serial interface</h3>
+  <p>The main Teensy takes one-line commands over USB serial (115200 baud), which is how the rig was homed, armed and tuned:</p>
+  <table class="kv">
+    <tr><td>h &middot; z</td><td>Set the cart&rsquo;s current position as 0&nbsp;mm &middot; set the current angle as hanging straight down</td></tr>
+    <tr><td>e &middot; d</td><td>Enable MANUAL mode (position moves) &middot; disable back to IDLE</td></tr>
+    <tr><td>p &middot; r &lt;mm&gt;</td><td>Absolute or relative cart move (MANUAL only)</td></tr>
+    <tr><td>cal &lt;mm&gt;</td><td>Recalibrate millimetres of cart travel per motor turn</td></tr>
+    <tr><td>arm &middot; stop</td><td>Hold the cart and catch the pendulum near upright &middot; leave ARMED/BALANCING and hold</td></tr>
+    <tr><td>k, k1&ndash;k4 &lt;val&gt;</td><td>Print or set the LQR gains live</td></tr>
+    <tr><td>c &middot; ?</td><td>Clear ODrive errors &middot; status</td></tr>
+  </table>
+  <p>While balancing there is a hard kill at &plusmn;365&nbsp;mm of cart travel, 10&nbsp;mm before the end stops. Leaving the catch window drops back to ARMED, which holds the cart. The velocity estimate uses a first-order low-pass with a smoothing factor of 0.5 per sample.</p>
+  
+  <h2 id="can" style="scroll-margin-top:72px">CAN bus to the ODrive</h2>
+  <p>The Teensy 4.1 commands the ODrive S1 and reads it back over <strong>CAN</strong>. The same two wires also carry the pendulum angle from the cart.</p>
+  <h3>Why CAN</h3>
+  <ul class="detail-list">
+    <li><strong>Robust:</strong> a differential pair is far less sensitive to the noise from a motor driver and a moving cart than single-ended wiring.</li>
+    <li><strong>Multi-node:</strong> one pair serves the cart sensor, the controller and the drive, so only one cable runs to the moving part.</li>
+    <li><strong>Native:</strong> the ODrive S1 already speaks CAN, so no protocol bridge is needed.</li>
+    <li><strong>Fast enough:</strong> at 1&nbsp;Mbit/s the bus carries the 600&nbsp;Hz angle stream plus the drive traffic.</li>
+  </ul>
+  <h3>Bus layout</h3>
+  <table class="kv">
+    <tr><td>Bitrate</td><td class="num">1&nbsp;Mbit/s, standard 11-bit IDs, on the first CAN controller of each Teensy</td></tr>
+    <tr><td>Nodes</td><td class="num">Cart Teensy 4.0 (sends id 0x100) &middot; main Teensy 4.1 &middot; ODrive S1 at <strong>node ID 0</strong></td></tr>
+    <tr><td>Physical layer</td><td class="num">SN65HVD230 transceivers, twisted pair, 120&nbsp;&Omega; termination at each end (see Wiring)</td></tr>
+    <tr><td>Frame format</td><td class="num">ODrive CAN-Simple: ID = <code class="inline">(node_id &lt;&lt; 5) | command_id</code>, little-endian payloads</td></tr>
+  </table>
+  <h3>The messages actually used</h3>
+  <table class="kv">
+    <tr><td>ID</td><td>Message and direction</td><td class="num">Rate</td></tr>
+    <tr><td>0x100</td><td>Cart angle: 4.0 &rarr; 4.1. 8 bytes: 32-bit counter + 32-bit float angle in rad</td><td class="num">600&nbsp;Hz</td></tr>
+    <tr><td>0x0D</td><td>Set_Input_Vel: 4.1 &rarr; ODrive. Velocity in turns/s as a float, plus a zero torque feed-forward. This is the LQR output</td><td class="num">each balance step (600&nbsp;Hz)</td></tr>
+    <tr><td>0x09</td><td>Get_Encoder_Estimates: ODrive &rarr; 4.1. Position (turns) and velocity (turns/s) floats: cart position and speed for the controller</td><td class="num">periodic broadcast from the drive</td></tr>
+    <tr><td>0x01</td><td>Heartbeat: ODrive &rarr; 4.1. Axis error flags and axis state</td><td class="num">periodic broadcast from the drive</td></tr>
+    <tr><td>0x15 &middot; 0x17</td><td>Temperatures, and bus voltage and current: ODrive &rarr; 4.1, shown in the status print</td><td class="num">periodic broadcast from the drive</td></tr>
+    <tr><td>0x07 &middot; 0x0B</td><td>Set_Axis_State (idle or closed-loop control) &middot; Set_Controller_Mode (velocity or position control, passthrough or trapezoidal trajectory): 4.1 &rarr; ODrive</td><td class="num">on mode changes</td></tr>
+    <tr><td>0x0C &middot; 0x11 &middot; 0x12</td><td>Set_Input_Pos &middot; Set_Traj_Vel_Limit &middot; Set_Traj_Accel_Limits: homing and manual moves on a trapezoidal trajectory</td><td class="num">MANUAL mode</td></tr>
+    <tr><td>0x0F &middot; 0x18</td><td>Set_Limits (velocity and current; 15&nbsp;A while balancing) &middot; Clear_Errors</td><td class="num">on arming &middot; on the <code class="inline">c</code> command</td></tr>
+  </table>
+  <p>The angle ID 0x100 lies outside the range that node 0 uses (0x01&ndash;0x18), so sensor frames and drive frames never share an ID.</p>
+  <h3>How a control step uses the bus</h3>
+  <ol class="detail-list">
+    <li>The 4.1 drains the CAN receive queue each pass: the angle frame updates the pendulum angle and its filtered rate; the ODrive frames update cart position, velocity and drive state.</li>
+    <li>In BALANCING the LQR output (mm/s) is saturated, converted to turns/s with the belt ratio, and sent as one Set_Input_Vel frame.</li>
+    <li>In MANUAL and ARMED the drive runs in position control on a trapezoidal trajectory instead.</li>
+  </ol>
+  <h3>Faults and watchdogs</h3>
+  <ul class="detail-list">
+    <li>The drive&rsquo;s heartbeat reports its error flags and axis state; the status print shows them and the <code class="inline">c</code> command clears them.</li>
+    <li>While balancing, the firmware drops back to ARMED if the angle leaves the drop window, and kills balancing at &plusmn;365&nbsp;mm of cart travel.</li>
+    <li>The output is saturated and the drive&rsquo;s current limit is set to 15&nbsp;A for balancing.</li>
+  </ul>
+  <div class="note"><strong>Not yet in place:</strong> the firmware records the time of the last angle frame and the last ODrive heartbeat but does not act on either, and it does not configure the ODrive&rsquo;s own CAN watchdog. If the angle frames stopped, the last command would stand until a drop condition or the drive&rsquo;s own limits intervened. A frame-timeout stop and the ODrive watchdog are the obvious next hardening step.</div>
+
+  <h2 id="components" style="scroll-margin-top:72px">Components</h2>
   <table class="kv">
     <tr><td>Sensor node</td><td class="num">Teensy 4.0 (on the cart)</td></tr>
     <tr><td>Control node</td><td class="num">Teensy 4.1 (off-cart)</td></tr>
@@ -71,20 +189,51 @@
   </table>
   <p>The three nodes &mdash; two microcontrollers and the motor controller &mdash; share one differential pair. The ODrive speaks CAN natively, so cart position and velocity come back over the same two wires that carry the pendulum angle.</p>
 
-  <h2>The build</h2>
+  <h3>Photos of the build</h3>
   <div class="photo-grid"><a href="../assets/img/pendulum-rig.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/pendulum-rig.jpg" alt="The rig: belt-driven cart on the linear rail, pendulum hanging from the pivot on the cart" loading="lazy"><figcaption>The rig</figcaption></figure></a><a href="../assets/img/pendulum-sensor-node.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/pendulum-sensor-node.jpg" alt="Cart-side sensor node: a Teensy 4.0 on a hand-soldered protoboard with screw terminals, wired up to the AS5600 encoder at the pivot" loading="lazy"><figcaption>Cart sensor node</figcaption></figure></a><a href="../assets/img/pendulum-control-box.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/pendulum-control-box.jpg" alt="Off-cart electronics box with hand-soldered protoboards and a DC-DC converter" loading="lazy"><figcaption>Control electronics</figcaption></figure></a><a href="../assets/img/pendulum-odrive.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/pendulum-odrive.jpg" alt="ODrive S1 motor controller mounted on the frame, with the twisted-pair CAN lead plugged in" loading="lazy"><figcaption>ODrive S1</figcaption></figure></a></div>
 
-  <h2>Why distributed control</h2>
-  <p>The pendulum angle has to be measured at the pivot, which rides on a cart accelerating hard in both directions. Running analog sensor wiring the length of the rail on that cart is a good way to collect noise and eventually break a wire.</p>
-  <p>So the sensing happens where the sensor is. A <strong>Teensy 4.0 on the cart</strong> reads the AS5600 over I&sup2;C and publishes the angle on a CAN bus <strong>at 600 Hz</strong>. A <strong>Teensy 4.1</strong> off-cart receives it, reads cart position and velocity back from the ODrive on the same bus, runs the control law, and sends a velocity command. Three nodes, one differential pair, one cable to the moving part.</p>
-  <p>Both nodes run at 600 Hz, and they match on purpose. At lower rates the angle simply was not refreshing fast enough for the loop to hold the pendulum, so the sensor rate and the control rate were raised together &mdash; there is no benefit to closing a loop faster than the measurement it depends on, and no benefit to sampling faster than the loop consumes.</p>
-  <p>CAN earns its place here: differential signaling over twisted pair, with transceivers designed for electrically hostile environments, sharing one bus between two microcontrollers and a motor controller that already speaks it natively.</p>
+  <h2 id="wiring" style="scroll-margin-top:72px">Wiring</h2>
+  <p>There are three kinds of connection: the CAN pair that links the three nodes, the I&sup2;C link from the encoder to the cart Teensy, and power. The sketch is drawn from the firmware and the component list; it is a connection diagram, not a full schematic.</p>
+  <figure style="margin:24px 0">
+    <svg viewBox="0 0 720 290" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Wiring sketch: one CAN pair with a 120 ohm resistor at each end links the cart Teensy 4.0, the main Teensy 4.1 and the ODrive S1; the Teensy 4.0 reads the AS5600 over I2C; the Teensy 4.1 connects to the computer over USB; the ODrive drives the cart motor" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="currentColor">
+      <g fill="none" stroke="currentColor" stroke-width="1.4"><line x1="20" y1="50" x2="700" y2="50"/><line x1="20" y1="70" x2="700" y2="70"/>
+<line x1="130" y1="50" x2="130" y2="120"/><line x1="160" y1="70" x2="160" y2="120"/><line x1="345" y1="50" x2="345" y2="120"/><line x1="375" y1="70" x2="375" y2="120"/><line x1="560" y1="50" x2="560" y2="120"/><line x1="590" y1="70" x2="590" y2="120"/>
+<line x1="145" y1="170" x2="145" y2="220"/><line x1="360" y1="170" x2="360" y2="220"/><line x1="575" y1="170" x2="575" y2="220"/></g>
+<g class="blk"><rect x="14" y="50" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="20" y="40" text-anchor="middle" font-size="10">120&#937;</text></g>
+<g class="blk"><rect x="694" y="50" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="700" y="40" text-anchor="middle" font-size="10">120&#937;</text></g>
+<text x="360" y="28" text-anchor="middle" font-size="10">CAN H and CAN L: one twisted pair</text>
+<g class="blk"><rect x="70" y="120" width="150" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="145" y="142" text-anchor="middle">Cart Teensy 4.0</text><text x="145" y="158" text-anchor="middle" font-size="10">+ SN65HVD230</text></g><g class="blk"><rect x="285" y="120" width="150" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="360" y="142" text-anchor="middle">Main Teensy 4.1</text><text x="360" y="158" text-anchor="middle" font-size="10">+ SN65HVD230</text></g><g class="blk"><rect x="500" y="120" width="150" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="575" y="142" text-anchor="middle">ODrive S1</text><text x="575" y="158" text-anchor="middle" font-size="10">CAN node 0</text></g><g class="blk"><rect x="70" y="220" width="150" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="145" y="245" text-anchor="middle">AS5600 encoder</text></g><g class="blk"><rect x="285" y="220" width="150" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="360" y="242" text-anchor="middle">Computer</text></g><g class="blk"><rect x="500" y="220" width="150" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="575" y="242" text-anchor="middle">Cart motor</text></g>
+<text x="145" y="198" text-anchor="middle" font-size="10">I&#178;C, 400 kHz</text><text x="360" y="198" text-anchor="middle" font-size="10">USB serial, 115200</text><text x="575" y="198" text-anchor="middle" font-size="10">motor phases</text>
+      </svg>
+    <figcaption>Connection sketch. Which node sits where along the bus is not shown; the two 120&nbsp;&Omega; terminators are at the two ends.</figcaption>
+  </figure>
+  <table class="kv">
+    <tr><td>CAN pair</td><td class="num">One twisted pair (CAN H and CAN L) shared by the three nodes; 120&nbsp;&Omega; termination at each end; SN65HVD230 transceivers on hand-soldered protoboards for both Teensys</td></tr>
+    <tr><td>Encoder</td><td class="num">AS5600 to the cart Teensy 4.0 over I&sup2;C at 400&nbsp;kHz; the magnet sits at the pendulum pivot</td></tr>
+    <tr><td>Host</td><td class="num">USB from the computer to the Teensy 4.1 (serial, 115200 baud)</td></tr>
+    <tr><td>Power</td><td class="num">A separate printed enclosure holds a perfboard with screw terminals and a DC-DC converter module (see the photos above)</td></tr>
+  </table>
+  <div class="note"><strong>To be filled in:</strong> the supply voltage, the converter rating, the ODrive power wiring and the pin assignments are not recorded in the repository, so they are not stated here.</div>
 
-  <h2>Why LQR, not PID</h2>
+  <h2 id="mechanical" style="scroll-margin-top:72px">Mechanical design</h2>
+  <p>The cart, rail mounts and bearing assemblies were designed in CAD (SOLIDWORKS) and assembled in-house, on a 3D-printed truss base. The rail and stand were built with my roommate, and we sourced the parts ourselves.</p>
+  <figure style="margin:20px 0"><a href="../assets/img/pendulum-rig.jpg" target="_blank" rel="noopener"><img src="../assets/img/pendulum-rig.jpg" alt="The belt-driven cart on its linear rails, with the pendulum hanging from the pivot on the cart" loading="lazy" style="width:100%;height:auto"></a><figcaption>Cart, rail and pendulum</figcaption></figure>
+  <table class="kv">
+    <tr><td>Rail</td><td class="num">750&nbsp;mm linear rail; 500&nbsp;mm working travel (&plusmn;250&nbsp;mm about center), the rest safety margin</td></tr>
+    <tr><td>Cart</td><td class="num">Belt-driven, about 185&nbsp;g, on bearing assemblies</td></tr>
+    <tr><td>Transmission</td><td class="num">24-tooth pulley, 5&nbsp;mm pitch belt: 120&nbsp;mm of cart travel per motor turn</td></tr>
+    <tr><td>Motor</td><td class="num">Electric skateboard BLDC</td></tr>
+    <tr><td>Pendulum</td><td class="num">0.31&nbsp;m PETG rod (19.07&nbsp;g) with 4 bearings (38.5&nbsp;g) at the tip; encoder magnet at the pivot</td></tr>
+    <tr><td>Derived inertia</td><td class="num">I<sub>pivot</sub> = 4.31 &times; 10<sup>&minus;3</sup> kg&middot;m&sup2;, center of mass 25.9&nbsp;cm from the pivot</td></tr>
+    <tr><td>End of travel</td><td class="num">Firmware hard kill at &plusmn;365&nbsp;mm while balancing, 10&nbsp;mm before the end stops</td></tr>
+  </table>
+
+  <h2 id="control" style="scroll-margin-top:72px">Control: LQR, gains and model check</h2>
+  <p>The open-loop pendulum has an unstable pole at <strong>+5.82 rad/s</strong> &mdash; a time constant of about <strong>172 ms</strong>. That number sets the whole design budget: whatever the controller does, it has to do it meaningfully faster than the pendulum falls.</p>
+  <h3>Why LQR, not PID</h3>
   <p>A cart-pole has <strong>four states</strong> — cart position, cart velocity, pendulum angle, pendulum angular velocity — and exactly <strong>one input</strong>. You cannot independently command where the cart is and where the pendulum points; the only way to move the pendulum is to move the cart out from under it.</p>
   <p>Stacking PID loops means several controllers issuing competing demands to one actuator and hand-tuning the compromise. LQR solves for a single gain vector that minimizes a quadratic cost across all four states at once, so the trade-off between "keep the pendulum up" and "don't run out of rail" lives in the cost weights instead of being discovered by trial and error.</p>
-
-  <h2>The gains that balance it</h2>
+<h3>The gains that balance it</h3>
   <p>The control law is one line &mdash; a dot product of the gain vector with the state error, saturated to what the drive can deliver:</p>
 <pre class="code"><span class="c">// State:  [x_mm, x_dot_mm_per_s, theta_err_rad, theta_dot_rad_per_s]</span>
 <span class="c">// Output: cart velocity command in mm/s</span>
@@ -98,8 +247,7 @@ float u = -(K[0]*x + K[1]*x_dot + K[2]*th + K[3]*th_dot);</pre>
   </table>
   <p>The magnitudes tell the story: angle error dominates by three orders of magnitude. The controller will happily give up cart position to save the pendulum, which is exactly the right priority &mdash; you can always walk the cart back to center once the pendulum is safe.</p>
   <p>Those values were never compiled in. The firmware exposes <code class="inline">k1</code>&hellip;<code class="inline">k4</code> over the serial link, so <strong>gains are editable while the pendulum is balancing</strong>. Re-flashing between attempts would have made finding four numbers slow enough that I probably wouldn't have found them.</p>
-
-  <h2>Designing the gains, and checking the model</h2>
+<h3>Designing the gains, and checking the model</h3>
   <p>I wrote a design tool in Python (<code class="inline">numpy</code> + <code class="inline">scipy.linalg.solve_continuous_are</code>) that builds the linearized cart-pole from the measured hardware constants and solves the algebraic Riccati equation for a given Q and R:</p>
 <pre class="code"><span class="c"># linearized cart-pole, velocity-commanded cart with loop lag tau_v</span>
 a = m_p * G * l_cm / I_pivot        <span class="c"># instability term        = 33.89</span>
@@ -128,23 +276,13 @@ K = np.linalg.solve(R, B.T @ P)</pre>
     <strong>Is it critically damped?</strong> No &mdash; it is <strong>overdamped</strong>, and not marginally. Substituting the running gains into the model puts all four closed-loop poles on the real axis at <strong>&minus;1.08, &minus;2.54, &minus;19.1 and &minus;80.7 s<sup>&minus;1</sup></strong>. There is no complex pair, so there is no oscillatory mode to have a damping ratio at all; critical damping would need repeated poles, and these are spread across nearly two decades. Settling is governed by the slowest one &mdash; &minus;1.08, a 0.92 s time constant &mdash; which is the cart easing back to center long after the pendulum itself is upright. That is a deliberate trade: it buys a wide stability margin and a system that catches reliably rather than one that recovers fast and rings.
   </div>
 
-  <h2>Firmware</h2>
-  <p>The main controller runs a four-mode state machine:</p>
-  <ul>
-    <li><strong>IDLE</strong> — motor disarmed.</li>
-    <li><strong>MANUAL</strong> — trapezoidal-trajectory moves for homing and calibration.</li>
-    <li><strong>ARMED</strong> — cart holds position while the pendulum is raised by hand.</li>
-    <li><strong>BALANCING</strong> — the 600 Hz LQR loop takes over, and hands back to ARMED if the angle leaves the drop window or the cart runs out of working rail.</li>
-  </ul>
-  <p>Bringing it up follows a fixed sequence. In <strong>MANUAL</strong> I zero both x and &theta; with the pendulum hanging perfectly straight down, which gives the angle a known reference; then I drive the cart to 250 mm, the center of the working rail, so it has equal room to run in either direction. Then <strong>ARM</strong>, and lift the pendulum up by hand &mdash; once it enters the catch window the controller takes it.</p>
-  <p>Angular velocity isn't measured. It's finite-differenced from successive angle readings and smoothed with a first-order low-pass filter — enough to stop encoder quantization being amplified into the derivative term without adding so much lag that the loop destabilizes.</p>
-  
-  <h2>Build</h2>
-  <p>The cart, rail mounts and bearing assemblies were designed in CAD and assembled in-house; the CAN interfaces for both Teensys are hand-soldered protoboards. The rail and stand were built with my roommate, and we sourced the parts ourselves.</p>
+  <h2 id="tooling" style="scroll-margin-top:72px">Tooling</h2>
+
 
   <div class="note">
     <strong>On tooling:</strong> I used GitHub Copilot and Claude for firmware assistance. The architecture decisions, the debugging, the LQR theory, the protocol design and the physical build were mine. AI handled boilerplate; the system-level work did not.
   </div>
+
 
   <p style="margin-top:40px"><a href="../index.html#pendulum">&larr; Back</a></p>
 </div>
@@ -154,5 +292,6 @@ K = np.linalg.solve(R, B.T @ P)</pre>
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
 
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>

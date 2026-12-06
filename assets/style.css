@@ -410,3 +410,91 @@ code.inline {
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
   .card:hover { transform: none; }
 }
+
+/* Tools I've used: each tool links to its project; tools used in several projects open a small list */
+.tools { margin-top: 28px; }
+.tools-title { font-size: 15px; margin: 0 0 12px; }
+.tools-title .dim { font-weight: 400; color: var(--text-mute); font-size: 13px; }
+.tool-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-list a.tool, .tool-list details.tool > summary {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--text);
+  text-decoration: none; cursor: pointer; list-style: none; background: transparent;
+  transition: border-color .15s, background .15s;
+}
+.tool-list details.tool > summary::-webkit-details-marker { display: none; }
+.tool-list a.tool:hover, .tool-list details.tool > summary:hover, .tool-list details[open] > summary {
+  border-color: var(--accent); background: rgba(255,255,255,.04);
+}
+.tool-list details.tool { position: relative; }
+.tool-list .n { font-size: 10px; color: var(--text-mute); border-left: 1px solid var(--line); padding-left: 6px; }
+.tool-pop {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 170px;
+  display: flex; flex-direction: column; padding: 6px; border-radius: 10px;
+  background: #0b0f14; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.45);
+}
+.tool-pop a { padding: 6px 10px; border-radius: 6px; font-size: 13px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.tool-pop a:hover { background: rgba(255,255,255,.06); color: var(--accent); }
+
+/* ---------- quiet motion (assets/motion.js adds html.mo; reduced motion = none of this) ---------- */
+html.mo .mo-rv { opacity: 0; transform: translateY(14px); transition: opacity .55s var(--ease-out), transform .55s var(--ease-out); }
+html.mo .mo-rv.mo-in { opacity: 1; transform: none; }
+html.mo .mo-draw { transition: stroke-dashoffset 1.2s var(--ease-out); }
+html.mo svg.mo-drawn .mo-draw { stroke-dashoffset: 0 !important; }
+html.mo .t-item.mo-ping .t-dot { animation: mo-ping .9s var(--ease-out) 1; }
+@keyframes mo-ping {
+  0% { box-shadow: 0 0 0 0 rgba(255,255,255,.35); background: var(--accent); }
+  100% { box-shadow: 0 0 0 12px rgba(255,255,255,0); }
+}
+html.mo .tool-list .tool { opacity: 0; transform: translateY(6px); }
+html.mo .tool-list.mo-chips .tool { opacity: 1; transform: none; transition: opacity .35s var(--ease-out), transform .35s var(--ease-out); transition-delay: calc(var(--i, 0) * 22ms); }
+.card .media { overflow: hidden; }
+.card .media img { transition: transform .6s var(--ease-out); }
+@media (hover: hover) { .card:hover .media img { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .card .media img { transition: none; } .card:hover .media img { transform: none; } }
+@media print { html.mo .mo-rv, html.mo .tool-list .tool { opacity: 1; transform: none; } }
+
+/* ---------- readability pass (12-05): bigger, brighter body text; readable tables; roomier margins ---------- */
+:root { --gut: clamp(22px, 5vw, 56px); --text-dim: #c3c9d4; }
+body { font-size: 17px; line-height: 1.7; }
+.article { max-width: 880px; }
+.article p, .article li { color: var(--text-dim); font-size: 17px; line-height: 1.75; }
+.article .detail-list { font-size: 17px; }
+.article li { margin-bottom: 10px; }
+.article h2 { margin: 56px 0 18px; font-size: 25px; }
+.article h3 { font-size: 19px; }
+.kv { font-size: 16px; }
+.kv td { padding: 12px 14px; line-height: 1.6; }
+.kv td:first-child { font-size: 13.5px; width: 200px; }
+.kv td.num { font-family: inherit; color: var(--text); }   /* prose in tables reads in the body font, not monospace */
+.card-text { font-size: 15.5px; line-height: 1.6; }
+.t-line, .sec-sub, .lede { font-size: 16px; }
+.t-org { font-size: 15px; }
+.gallery figcaption, .photo-grid figcaption { font-size: 12px; }
+@media (max-width: 640px) {
+  body, .article p, .article li, .article .detail-list { font-size: 16.5px; }
+  .kv td:first-child { width: 38%; }
+}
+
+/* ---------- project-page interactivity (assets/motion.js) ---------- */
+.sec-rail { display: none; }
+@media (min-width: 1320px) {
+  .sec-rail { display: block; position: fixed; top: 120px; left: max(16px, calc(50% - 440px - 230px)); width: 190px; z-index: 5; }
+  .sec-rail ol { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 1px solid var(--line-soft); }
+  .sec-rail li { margin: 0 0 4px; }
+  .sec-rail a { display: block; font-size: 12.5px; line-height: 1.35; padding: 4px 8px; color: var(--text-mute); text-decoration: none; border-radius: 6px; transition: color .2s, background .2s; position: relative; }
+  .sec-rail a:hover { color: var(--text); background: rgba(255,255,255,.04); }
+  .sec-rail a.on { color: var(--text); }
+  .sec-rail a.on::before { content: ""; position: absolute; left: -13px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--accent); }
+}
+.lb { position: fixed; inset: 0; z-index: 100; background: rgba(4,6,9,.92); display: flex; align-items: center; justify-content: center; padding: 4vh 4vw; cursor: zoom-out; }
+.lb figure { margin: 0; max-width: 100%; max-height: 100%; text-align: center; }
+.lb img { max-width: 92vw; max-height: 84vh; border-radius: 12px; display: block; margin: 0 auto; }
+.lb figcaption { margin-top: 12px; color: var(--text-dim); font-size: 14px; }
+.lb-x { position: absolute; top: 18px; right: 22px; font-size: 30px; line-height: 1; background: none; border: 0; color: var(--text); cursor: pointer; }
+html.mo .lb { animation: lb-in .2s ease-out; }
+@keyframes lb-in { from { opacity: 0; } to { opacity: 1; } }
+.article a > figure img, .article .photo-grid img { cursor: zoom-in; }
+.article figure svg .blk-r, .article figure svg .blk > rect { transition: stroke .2s, fill .2s; }
+.article figure svg .blk-r.hot, .article figure svg .blk:hover > rect { stroke: var(--accent); fill: rgba(255,255,255,.035); }
+.article figure svg .blk { cursor: default; }

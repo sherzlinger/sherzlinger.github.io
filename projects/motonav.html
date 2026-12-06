@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MotoNav — Sovin D Herzlinger</title>
 <meta name="description" content="A handlebar turn-by-turn display for a motorcycle: an ESP32 driving a 320x170 panel, fed one binary packet a second over BLE by an iOS or Android app that does the routing.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -51,6 +51,8 @@
     <tr><td>Status</td><td>Ridden; mid-redesign, blocked on two open decisions</td></tr>
   </table>
 
+  <figure style="margin:24px 0"><svg viewBox="0 0 480 250" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="How the pieces connect: the phone app computes the route and sends a packet once a second over Bluetooth to the handlebar unit; the app can route with Mapbox today, and a RouteKit service is the planned second source" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="currentColor"><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="10" y="8" width="220" height="86" rx="6"/><rect x="250" y="8" width="220" height="86" rx="6"/><rect x="10" y="150" width="220" height="86" rx="6"/><rect x="250" y="150" width="220" height="86" rx="6"/><line x1="230" y1="50" x2="250" y2="50" marker-end="url(#m1)"/><line x1="120" y1="94" x2="120" y2="150" marker-end="url(#m1)"/><line x1="360" y1="94" x2="360" y2="150" stroke-dasharray="5 4" marker-end="url(#m1)"/></g><g text-anchor="middle"><text x="120.0" y="32.5">Phone app</text><text x="120.0" y="47.5" font-size="10.5">iOS (ridden) · Android (built)</text><text x="120.0" y="62.5" font-size="10.5">location → nav engine</text><text x="120.0" y="77.5" font-size="10.5">1 Hz session</text><text x="360.0" y="40.0">Router (swappable)</text><text x="360.0" y="55.0" font-size="10.5">Mapbox Directions today</text><text x="360.0" y="70.0" font-size="10.5">RouteKit as a second source</text><text x="120.0" y="174.5">Handlebar unit</text><text x="120.0" y="189.5" font-size="10.5">ESP32-S3 + 320x170 TFT</text><text x="120.0" y="204.5" font-size="10.5">renders what it is told</text><text x="120.0" y="219.5" font-size="10.5">NO LINK after 5 s</text><text x="360.0" y="182.0">RouteKit service</text><text x="360.0" y="197.0" font-size="10.5">A* + ALT · D* Lite</text><text x="360.0" y="212.0" font-size="10.5">on a small Jetson, home network</text><text x="128" y="126" font-size="10.5" text-anchor="start">BLE · 9-byte header + street · 1 Hz</text><text x="368" y="126" font-size="10.5" text-anchor="start">not wired in yet</text></g></svg><figcaption style="font-size:13px;color:var(--text-mute);margin-top:8px">Dashed: designed and tested separately, not yet connected to the phone app. Solid: what has ridden on a bike.</figcaption></figure>
+
   <h2>The constraint that decides everything</h2>
   <p>This screen is read at speed, through a tinted visor, in direct sun, by someone in gloves who must not look at it for more than a fraction of a second. Everything else follows from that.</p>
   <p><strong>Almost nothing can be on screen</strong> &mdash; arrow, distance, street, progress bar &mdash; in amber and white on pure black. Distance rounds in 25&nbsp;ft, then 50&nbsp;ft, then tenth-of-a-mile steps, because a number that changes every frame cannot be read in a glance. Long street names abbreviate, then shrink through three font sizes, then ellipsize; a marquee was explicitly ruled out.</p>
@@ -70,6 +72,16 @@
 
   <h2>The wire protocol</h2>
   <p>Phone is central, ESP32 is peripheral, one write characteristic. A packet is a 9-byte header plus an optional street name: maneuver code (0&ndash;8), distance as uint16 little-endian <strong>meters</strong>, flags, next maneuver, step index and count, ETA in seconds, then up to 40 bytes of UTF-8. MTU is negotiated to 185, since BLE's default 23 leaves 20 usable bytes.</p>
+  <table class="kv">
+    <tr><td>byte 0</td><td>maneuver code, 0&ndash;8 (straight, slight/left/sharp left, slight/right/sharp right, U-turn, arrive)</td></tr>
+    <tr><td>byte 1&ndash;2</td><td>distance, uint16 little-endian, <strong>metres</strong></td></tr>
+    <tr><td>byte 3</td><td>flags: bit 0 rerouting, bit 1 off-route, bit 2 idle (no destination)</td></tr>
+    <tr><td>byte 4</td><td>next maneuver code (drives the &ldquo;then&rdquo; preview)</td></tr>
+    <tr><td>byte 5</td><td>step index, 1-based (0 = unknown)</td></tr>
+    <tr><td>byte 6</td><td>step count (0 = unknown)</td></tr>
+    <tr><td>byte 7&ndash;8</td><td>ETA, uint16 little-endian, seconds (0 = unknown)</td></tr>
+    <tr><td>byte 9&hellip;</td><td>street name, UTF-8, no terminator, up to 40 bytes, optional</td></tr>
+  </table>
   <ul>
     <li><strong>The street has no length prefix and no terminator</strong>, so it runs to the end of the packet and nothing can follow it. Adding step index and ETA meant inserting them <em>before</em> it &mdash; a breaking change: an old board fed a new packet reads the step byte as the street's first letter.</li>
     <li><strong>There is no maneuver code 9.</strong> An earlier draft listed one for "recalculating", but the firmware clamps out-of-range codes to straight-ahead &mdash; 9 would draw a confident forward arrow at the moment the phone is lost. A reroute is a flag bit.</li>
@@ -92,9 +104,41 @@
   </ul>
   <p>The fix is a stripped layout: bigger arrow left, distance and street stacked right, bar full-bleed at the bottom, and the status bar, "then" preview and step counter gone while a route runs. Two of the three sunlight defects go with them, since those grays are only used by the parts being deleted.</p>
 
+  <h2>RouteKit: my own routing engine</h2>
+  <p>Mapbox is a good router but it does not let me change the cost of an edge. So alongside the app I built <strong>RouteKit</strong>, a routing engine over OpenStreetMap that I control end to end. It is a Swift package with no dependency beyond Foundation, so the same code can run on a phone, a Mac or a small server. Its job is not only the fastest route: it counts and prices every traffic light, stop sign, yield and ramp meter, knows the speed limit of every road, and offers modes a motorcycle rider actually wants.</p>
+  <table class="kv">
+    <tr><td>Modes</td><td>Fastest &middot; <strong>smooth</strong> (fewest stops, at most 25% slower than fastest) &middot; eco (fuel + time, within 15% of fastest) &middot; scenic &middot; avoid highways / tolls / ferries</td></tr>
+    <tr><td>Neighbourhood rule</td><td>Cut through residential streets only if it saves at least 180&nbsp;s <em>and</em> at least 15%: two searches compared on realistic time, not an edge weight</td></tr>
+    <tr><td>Graph (Southern California)</td><td>1,727,243 nodes, 3,891,078 directed edges, 3,292 highway exit nodes; builds in 7&nbsp;min 43&nbsp;s at 1.8&nbsp;GB peak; 41,261 turn-restriction pairs resolved</td></tr>
+    <tr><td>Format</td><td>Raw little-endian arrays, memory-mapped: loads in about 0.3&nbsp;s with low RAM</td></tr>
+    <tr><td>Search</td><td><strong>Edge-based A*</strong> (state = the edge just driven), so turn costs and OSM turn restrictions are exact; heuristic = distance &divide; fastest speed in the graph, admissible and tested against Dijkstra</td></tr>
+    <tr><td>Speed-up</td><td><strong>ALT</strong> (A* with landmarks and the triangle inequality), 16 landmarks. Pomona to Hollywood, fastest: 475&nbsp;ms &rarr; <strong>80&nbsp;ms</strong>; Pomona to San Diego: 2.4&nbsp;s &rarr; <strong>0.30&nbsp;s</strong>. Byte-identical to plain A* on all 8 benchmark trips</td></tr>
+    <tr><td>Turn-by-turn</td><td>A steps generator turns the path into maneuvers, with signage kept separately: motorway steps show the route number first, ramps read &ldquo;Exit N &middot; destination&rdquo;</td></tr>
+    <tr><td>Reference trip</td><td>Pomona to Hollywood, free flow: 44.8&nbsp;min, 37.9&nbsp;mi, 14 lights</td></tr>
+  </table>
+  <p><strong>Tests that can fail.</strong> The correctness tests are checked by deliberately breaking the code: an overestimating heuristic fails 22 tests, and removing the neighbourhood threshold fails 3. An early eco mode chose a 79.5-minute, 39-stop surface-street route where fastest took 44.8, which is why eco now has a time budget.</p>
+
+  <h3>Wrong turns, and live re-planning with D* Lite</h3>
+  <p>After a wrong turn the engine compares two options, <em>rejoin</em> the planned route ahead or a <em>fresh</em> route from here, snapping to the road I am on in my heading, and only switches again if the new one is at least 60&nbsp;s better. Warm, that takes 12&ndash;56&nbsp;ms.</p>
+  <p>For live changes (a slowdown, a closure, a miss) I added <strong>D* Lite</strong> (Koenig and Likhachev, with the running k<sub>m</sub> offset). A* plans the first route; D* Lite then keeps it correct while I drive. It searches backwards from the destination and <em>keeps</em> the result: every road remembers how far the destination is, so driving along the route needs no recomputation, and a changed road repairs only the places whose best way went through it. Its heuristic is an ALT pair bound, with a consistency argument written into the source.</p>
+  <table class="kv">
+    <tr><td>Update (fastest, SoCal)</td><td>D* Lite</td><td class="num">fresh A*+ALT</td></tr>
+    <tr><td>Drive on along the route</td><td>0.06&nbsp;ms (0 expansions)</td><td class="num">6.8&nbsp;ms</td></tr>
+    <tr><td>Slowdown &times;3 on one edge ahead</td><td>0.6&nbsp;ms</td><td class="num">7.1&nbsp;ms</td></tr>
+    <tr><td>Closure on the route ahead</td><td>0.4&nbsp;ms</td><td class="num">6.1&nbsp;ms</td></tr>
+    <tr><td>Wrong turn</td><td>6.9&nbsp;ms</td><td class="num">8.7&nbsp;ms</td></tr>
+    <tr><td>Jam &times;10 over 3&nbsp;km of freeway</td><td>98&nbsp;ms</td><td class="num">57&nbsp;ms</td></tr>
+  </table>
+  <p>The honest reading: single changes are 10&ndash;100&times; cheaper, but a big multi-kilometre jam costs about 1.7&times; a fresh search. <strong>Correctness:</strong> across four modes and 100 random updates each (moves, wrong turns, slowdowns, closures, reopenings) D* Lite matched a fresh A*+ALT with 0 mismatches. Two deliberate bugs were caught: skipping the k<sub>m</sub> update gave 89 mismatching checks, skipping the repair step 1,453. Each live session holds about 74&nbsp;MB, so the server caps sessions. My decision: <strong>a faster route mid-drive is offered, never switched to automatically</strong>.</p>
+
+  <h3>Does it match reality?</h3>
+  <p>A first live comparison against Google&rsquo;s traffic-aware time for the same trip: my fastest route, free flow, was 44.8&nbsp;min; Google priced the same path at 56.9&nbsp;min on a Tuesday afternoon, +113&nbsp;s versus Google&rsquo;s own best route (55.0&nbsp;min). So the engine is <strong>optimistic</strong>: about 6&nbsp;min under Google&rsquo;s free-flow figure and 12 under live traffic. The fix is a learned hour-of-week traffic factor, fitted from logged observations. The eco route came back at 180&nbsp;min under Google, which I believe is an artefact of forcing Google through my waypoints, not a real time, and it is not yet trusted.</p>
+
   <h2>Where it actually stands</h2>
   <p>Mid-redesign, blocked on two decisions rather than on code. Amber arrow or everything white: the amber fails the numeric brightness band while sitting at 12:1 contrast on black, and outdoors that band measures the wrong thing. And whether the destination gets a header at all, asked for and then contradicted by "cut everything except distance, street, arrow and bar".</p>
   <p>Firmware and the iOS app have ridden on a real motorcycle; that is where the field data came from. The firmware is flashed and its screens walked one by one on the bench, though the battery reading still owes a check against a multimeter. The Android app builds and its logic suite is mutation-tested against ten deliberate breakages, all ten caught &mdash; but it has never run on a phone or against the board, so its radio, service and share sheet are unverified.</p>
+
+  <p><strong>RouteKit and the app are not connected yet.</strong> The A* engine runs as a small service on a Jetson on my home network, behind my server&rsquo;s API. D* Lite is built and tested but lives on an unmerged branch and is not deployed. The iOS app still routes with Mapbox; the plan is a swappable router seam so RouteKit can be a second source, with the handlebar link unchanged.</p>
 
   <p style="margin-top:40px"><a href="../index.html#motonav">&larr; Back</a></p>
 </div>
@@ -104,5 +148,6 @@
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
 
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>

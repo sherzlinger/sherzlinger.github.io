@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autonomous Vehicle — Sovin D Herzlinger</title>
 <meta name="description" content="A four-wheel skid-steer autonomous ground vehicle built by a student team: Teensy low-level control, two ODrive S1 drives, a Jetson running ROS 2, and simulation of the competition course. I was team lead.">
-<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="stylesheet" href="../assets/style.css?v=12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
 </head>
 <body>
@@ -26,7 +26,7 @@
   <p class="tagline" style="max-width:54ch">A four-wheel skid-steer ground robot for a university autonomous-vehicle competition. A Teensy runs the low-level loop, a Jetson runs perception and planning, and two ODrive S1s drive the wheels. Built by a five-person team; I was team lead.</p>
 
   <section class="overview" style="padding:0;border:0">
-  <h2>Overview</h2>
+  <h2 id="overview" style="scroll-margin-top:72px">Overview</h2>
   <div class="detail-top"><div class="build-media"><figure class="sim"><video src="../assets/img/av-robot.mp4" poster="../assets/img/av-robot-poster.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Walk-around of the robot: a blue chassis on four large off-road tyres, with the Jetson, wiring and sensors on top"></video><figcaption>Walk-around</figcaption></figure><div class="build-photos"><a href="../assets/img/av-robot.jpg?v=2" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot.jpg?v=2" alt="The finished robot: blue 4WD chassis on off-road tyres, the OAK-D-W camera in its printed guard, the team PCB on the top plate, the sensor bar and LiDAR at the front" loading="lazy"><figcaption>The finished robot</figcaption></figure></a><a href="../assets/img/av-robot-front.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot-front.jpg" alt="Side view of the finished robot: camera guard on its post, the team PCB and wiring on the top plate, blue side walls and off-road tyres" loading="lazy"><figcaption>Side view</figcaption></figure></a><a href="../assets/img/av-robot-outdoor.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot-outdoor.jpg" alt="The robot outdoors on grass, seen from the front with the camera guard and sensor bar" loading="lazy"><figcaption>Outdoors on the grass</figcaption></figure></a></div></div></div>
   <p><strong>D.E.N.S.S.</strong> is a <strong>fully autonomous</strong> 4WD skid-steer tank our team built as part of the ETE&nbsp;4851 Autonomous Vehicles class at Cal Poly Pomona, where teams compete in four challenges: <strong>tug of war</strong>, a <strong>hill speed race</strong>, <strong>search and destroy</strong> (hunter and evader), and a <strong>trading post</strong> course where the robot docks at four marked posts. Given one sentence, such as &ldquo;visit all four posts&rdquo;, it senses, plans and drives itself with no remote control. Everything runs on board, and it can plan with no internet.</p>
   <p><strong>Powered by</strong> an NVIDIA <strong>Jetson Orin Nano</strong> (perception, planning, ROS&nbsp;2), a Luxonis <strong>OAK-D-W</strong> depth camera, a <strong>Teensy&nbsp;4.1</strong> real-time controller, and <strong>two ODrive&nbsp;S1</strong> motor drivers on brushless motors, with a 360&deg; LiDAR, two TF-Luna lasers, four sonars, an IMU and a compass.</p>
@@ -45,7 +45,79 @@
   </div>
   </section>
 
-  <h2>Sensors</h2>
+<h2 id="architecture" style="scroll-margin-top:72px">System architecture</h2>
+  <p>The robot is built around one split: <strong>the Jetson thinks, the Teensy keeps the real-time floor</strong>. The Jetson (Orin Nano Super 8&nbsp;GB, Ubuntu&nbsp;24.04, JetPack&nbsp;7, ROS&nbsp;2 Jazzy) runs perception, planning and the language-model planner. The Teensy&nbsp;4.1 on the team PCB reads the sonars, IMU, e-stop and buzzer, runs its own watchdog, and drives both ODrive&nbsp;S1s over CAN. Each stage in the chain below is a separate set of ROS&nbsp;2 nodes, so any one can be replayed, tested or replaced on its own.</p>
+<figure style="margin:24px 0"><svg viewBox="0 0 480 470" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Pipeline from sensing to the wheels: sense, perceive, decide, plan, guard, act, with the compute split between the Jetson and the Teensy" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="currentColor"><defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="10" y="8" width="460" height="56" rx="6"/><rect x="10" y="86" width="460" height="56" rx="6"/><rect x="10" y="164" width="460" height="56" rx="6"/><rect x="10" y="242" width="460" height="56" rx="6"/><rect x="10" y="320" width="460" height="56" rx="6" style="stroke:var(--accent)" stroke-width="2"/><rect x="10" y="398" width="460" height="56" rx="6"/><line x1="240" y1="64" x2="240" y2="86" marker-end="url(#p1)"/><line x1="240" y1="142" x2="240" y2="164" marker-end="url(#p1)"/><line x1="240" y1="220" x2="240" y2="242" marker-end="url(#p1)"/><line x1="240" y1="298" x2="240" y2="320" marker-end="url(#p1)"/><line x1="240" y1="376" x2="240" y2="398" marker-end="url(#p1)"/></g><g text-anchor="middle"><text x="240.0" y="32.5">SENSE</text><text x="240.0" y="47.5" font-size="10.5">OAK-D-W · LiDAR · 4 sonars · 2 TF-Luna · IMUs · encoders</text><text x="240.0" y="110.5">PERCEIVE</text><text x="240.0" y="125.5" font-size="10.5">3 YOLO detectors · lane lines · Kalman filters · costmaps</text><text x="240.0" y="188.5">DECIDE</text><text x="240.0" y="203.5" font-size="10.5">rule parser · Claude or local Qwen · 34 vetted skills</text><text x="240.0" y="266.5">PLAN</text><text x="240.0" y="281.5" font-size="10.5">A* global · DWA local · tangent paths · missions</text><text x="240.0" y="344.5">GUARD</text><text x="240.0" y="359.5" font-size="10.5">safety supervisor: modes, latched faults, stopping rule</text><text x="240.0" y="422.5">ACT</text><text x="240.0" y="437.5" font-size="10.5">base_driver · Teensy watchdog · 2 x ODrive S1</text><text x="15" y="466" font-size="10.5" text-anchor="start">Jetson (ROS 2 Jazzy): sense to guard · Teensy 4.1: real-time floor</text></g></svg><figcaption style="font-size:13px;color:var(--text-mute);margin-top:8px">The pipeline, from the team&rsquo;s system design. The guard stage is the only way to the motors. Everything above it can be wrong without moving a wheel.</figcaption></figure>
+<div class="note"><strong>One rule holds the whole design together:</strong> only <code class="inline">/cmd_vel_safe</code> reaches the motors, and only the safety supervisor writes it. A planner, a skill, a phone joystick or the language model can all ask for motion, but every request goes through the same check.</div>
+<table class="kv">
+    <tr><td>Link</td><td class="num">Jetson sends velocity setpoints and reads timestamped state; the Teensy stops the wheels by itself if commands stop (0.25&nbsp;s)</td></tr>
+    <tr><td>Same pattern</td><td class="num">The split I used earlier on my gimbal projects: the microcontroller owns the loop, the computer owns the decisions</td></tr>
+  </table>
+<h2 id="software" style="scroll-margin-top:72px">Software on the device</h2>
+  <p>The software is split across two computers. The Jetson runs the ROS&nbsp;2 nodes that sense, perceive, decide and plan; the Teensy runs the real-time firmware that talks to the drives and the close-range sensors. They are linked by USB (see Wiring), and the Jetson sends velocity setpoints and reads timestamped state.</p>
+  <h3>On the Jetson Orin Nano (ROS 2 Jazzy)</h3>
+  <table class="kv">
+    <tr><td>dens_nav</td><td class="num">Drivers and the phone control panel. The base_driver layer applies a command timeout, speed and acceleration limits and disarms on any drive fault</td></tr>
+    <tr><td>dens_autonomy</td><td class="num">Perception, lane and heading lock, post fit, navigator (costmaps, path, docking) and the safety supervisor, the only writer of <code class="inline">/cmd_vel_safe</code></td></tr>
+    <tr><td>dens_skills</td><td class="num">The 34 vetted skills, the trader (trading post) and the brain switch</td></tr>
+    <tr><td>Language-model planner</td><td class="num">Claude online, or Qwen2.5-3B on the Jetson offline, or the rule parser; it only picks skills (see the planner section below)</td></tr>
+    <tr><td>Dashboard and tools</td><td class="num">Phone panel hosted on the Jetson; Foxglove or Lichtblick for the engineering view; every run recorded as an MCAP file</td></tr>
+    <tr><td>Timestamps</td><td class="num">Every reading is stamped on one robot clock (time.monotonic on the Jetson) so fusion can be developed by replaying logs</td></tr>
+  </table>
+  <h3>On the Teensy 4.1 (firmware on the team PCB)</h3>
+  <table class="kv">
+    <tr><td>Motors</td><td class="num">Drives both ODrive S1s over CAN and reads their wheel speeds back (next section)</td></tr>
+    <tr><td>Range sensors</td><td class="num">4 sonars, one per 40&nbsp;ms slot (front, rear, left, right), and 2 TF-Luna lasers</td></tr>
+    <tr><td>Heading</td><td class="num">BNO055 IMU and the compass</td></tr>
+    <tr><td>Safety</td><td class="num">E-stop input, command watchdog (wheels to zero after 250&nbsp;ms of silence), hard speed clamp, buzzer</td></tr>
+    <tr><td>Clock</td><td class="num">64-bit microsecond counter, so the Jetson can map every reading onto the robot clock</td></tr>
+    <tr><td>Library</td><td class="num">Teensyduino with FlexCAN and Wire</td></tr>
+  </table>
+  <p>The principle is the one used on my gimbal projects: the microcontroller owns the loop, the computer owns the decisions.</p>
+
+<h2 id="can" style="scroll-margin-top:72px">CAN bus to the ODrives</h2>
+  <p>The Teensy 4.1 drives both ODrive S1 motor controllers over <strong>CAN</strong> and reads their wheel speeds back over the same bus. There is one ODrive per side of the robot, each driving one brushless motor that turns both wheels on that side by belt.</p>
+  <h3>Why CAN</h3>
+  <ul class="detail-list">
+    <li><strong>Robust:</strong> a differential pair rides through the electrical noise of motor drives and long cable runs near the motors better than single-ended signals.</li>
+    <li><strong>Multi-node:</strong> both drives share one pair of wires with the Teensy, instead of one cable each.</li>
+    <li><strong>Native:</strong> the ODrive S1 speaks CAN directly; wheel speed from its encoders comes back on the same wires that carry the commands.</li>
+    <li><strong>Independent of the Jetson:</strong> the Teensy and the drives keep their own watchdogs, so the wheels stop even if the Jetson freezes.</li>
+  </ul>
+  <h3>Layout and flow</h3>
+  <table class="kv">
+    <tr><td>Bus</td><td class="num">Teensy 4.1 (CAN pins CTX/CRX on a team-PCB header) &harr; 2 &times; ODrive S1, one per side</td></tr>
+    <tr><td>Commands</td><td class="num">Jetson <code class="inline">/cmd_vel_safe</code> &rarr; base_driver &rarr; velocity setpoints to the Teensy &rarr; one velocity setpoint per side to its ODrive over CAN</td></tr>
+    <tr><td>Feedback</td><td class="num">Each ODrive&rsquo;s encoder gives wheel speed, read over CAN by the Teensy and passed to the Jetson for odometry; commanded speed is compared against measured wheel speed in Foxglove</td></tr>
+    <tr><td>Library</td><td class="num">Teensyduino FlexCAN on the Teensy side</td></tr>
+  </table>
+  <h3>Messages</h3>
+  <table class="kv">
+    <tr><td>What</td><td>Direction</td><td class="num">Notes</td></tr>
+    <tr><td>Velocity setpoint, per side</td><td>Teensy &rarr; ODrive</td><td class="num">Left and right drive; clamped by the Teensy&rsquo;s hard speed limit and the drive&rsquo;s own limit</td></tr>
+    <tr><td>Wheel speed (encoder estimate)</td><td>ODrive &rarr; Teensy</td><td class="num">Used for odometry and for the commanded-versus-measured plot</td></tr>
+    <tr><td>Drive errors</td><td>ODrive &rarr; Teensy / Jetson</td><td class="num">base_driver disarms on any drive fault</td></tr>
+  </table>
+  <div class="note"><strong>Not yet verified:</strong> the node IDs, the bus bitrate, the exact CAN message IDs and the update rates used by the robot&rsquo;s Teensy firmware are not in the files used for this write-up. The ODrive S1 uses the standard ODrive CAN-Simple framing (ID = node ID &lt;&lt; 5 | command ID); the inverted pendulum page lists the messages exactly as implemented in a similar Teensy-to-ODrive design. For the bench, <code class="inline">odrive_can.py</code> drives two ODrives through the ODrive USB-CAN adapter at 1&nbsp;Mbit/s using the <code class="inline">odrive</code> 0.6.11 Python library, and <code class="inline">tank.py</code> has a <code class="inline">--can</code> option for the same adapter.</div>
+  <h3>Watchdogs on the bus</h3>
+  <table class="kv">
+    <tr><td>Teensy firmware</td><td class="num">Command watchdog: wheels to zero after 250&nbsp;ms without a command</td></tr>
+    <tr><td>ODrive hardware watchdog</td><td class="num">0.5&nbsp;s, plus the drive&rsquo;s own speed limit, so the wheels stop even if the Teensy dies</td></tr>
+    <tr><td>E-stop</td><td class="num">A physical button wired to the Teensy idles both motors with no Jetson involved</td></tr>
+  </table>
+
+  <h2 id="components" style="scroll-margin-top:72px">Components</h2>
+  <h3>Computing, drive and power</h3>
+  <table class="kv">
+    <tr><td>Main computer</td><td class="num">NVIDIA Jetson Orin Nano Super 8&nbsp;GB (Ubuntu 24.04, JetPack 7, ROS 2 Jazzy)</td></tr>
+    <tr><td>Real-time controller</td><td class="num">Teensy 4.1 on a custom team PCB (sonar circuit, e-stop, buzzer, I&sup2;C/UART/CAN headers, own watchdog)</td></tr>
+    <tr><td>Motors</td><td class="num">2 &times; C6374 brushless motors, 170&nbsp;kV, one per side</td></tr>
+    <tr><td>Motor drivers</td><td class="num">2 &times; ODrive S1, commanded over CAN from the Teensy; their encoders give wheel speed</td></tr>
+    <tr><td>Drivetrain</td><td class="num">15T&rarr;36T belt reduction (2.4&nbsp;:&nbsp;1), a second 1&nbsp;:&nbsp;1 belt links front and rear axles; hex axles in ball bearings</td></tr>
+    <tr><td>Wheels</td><td class="num">4 &times; 120&nbsp;mm tyres on 1.9&nbsp;in beadlock wheels, all four driven</td></tr>
+    <tr><td>Power</td><td class="num">6S LiPo (22.2&nbsp;V), LM2596 buck converters for 5&nbsp;V and 12&nbsp;V, Waveshare UPS for the Jetson; ~15&nbsp;min per pack</td></tr>
+    <tr><td>Safety</td><td class="num">Physical e-stop wired straight to the Teensy</td></tr>
+  </table>  <h3>Sensors</h3>
   <p>Seven kinds of sensors, each covering another&rsquo;s blind spot.</p>
   <table class="kv">
     <tr><td>Luxonis OAK-D-W</td><td class="num">Stereo depth camera: 3D point cloud, 127&deg; colour view, on-camera neural networks, built-in IMU (the Kalman filter&rsquo;s main gyro). Blind under 0.3&nbsp;m &rarr; covered by the sonars</td></tr>
@@ -56,20 +128,39 @@
     <tr><td>MMC5603 compass</td><td class="num">Heading that never drifts, on a 17&nbsp;in carbon mast clear of the motors</td></tr>
     <tr><td>ODrive encoders</td><td class="num">Wheel speed from both motors, read over CAN for odometry</td></tr>
   </table>
-
-  <h2>Components</h2>
+  <h2 id="wiring" style="scroll-margin-top:72px">Wiring</h2>
+  <p>The whole-system wiring diagram below was drawn by the team. The Jetson and the Teensy do different jobs, so they are wired differently: the Teensy on the team PCB takes the close-range sensors, the e-stop and the CAN link to the ODrives; the Jetson takes the camera and LiDAR over USB.</p>
+  <figure style="margin:24px 0"><a href="../assets/img/av-wiring.jpg" target="_blank" rel="noopener"><img src="../assets/img/av-wiring.jpg" alt="Whole-system wiring diagram: the Jetson with its UPS, the Teensy 4.1 team PCB with four sonars, IMU over I2C, buck converters from the 6S LiPo, the e-stop, the LiDAR over UART to USB, USB to the Teensy, and the two ODrives with their motors" loading="lazy" style="width:100%;height:auto;background:#fff;border-radius:6px"></a><figcaption style="font-size:13px;color:var(--text-mute);margin-top:8px">Whole-system wiring (the team&rsquo;s diagram). Click to enlarge.</figcaption></figure>
+  <h3>Power path</h3>
   <table class="kv">
-    <tr><td>Main computer</td><td class="num">NVIDIA Jetson Orin Nano Super 8&nbsp;GB (Ubuntu 24.04, JetPack 7, ROS 2 Jazzy)</td></tr>
-    <tr><td>Real-time controller</td><td class="num">Teensy 4.1 on a custom team PCB (sonar circuit, e-stop, buzzer, I&sup2;C/UART/CAN headers, own watchdog)</td></tr>
-    <tr><td>Motors</td><td class="num">2 &times; C6374 brushless motors, 170&nbsp;kV, one per side</td></tr>
-    <tr><td>Motor drivers</td><td class="num">2 &times; ODrive S1, commanded over CAN from the Teensy; their encoders give wheel speed</td></tr>
-    <tr><td>Drivetrain</td><td class="num">15T&rarr;36T belt reduction (2.4&nbsp;:&nbsp;1), a second 1&nbsp;:&nbsp;1 belt links front and rear axles; hex axles in ball bearings</td></tr>
-    <tr><td>Wheels</td><td class="num">4 &times; 120&nbsp;mm tyres on 1.9&nbsp;in beadlock wheels, all four driven</td></tr>
-    <tr><td>Power</td><td class="num">6S LiPo (22.2&nbsp;V), LM2596 buck converters for 5&nbsp;V and 12&nbsp;V, Waveshare UPS for the Jetson; ~15&nbsp;min per pack</td></tr>
-    <tr><td>Safety</td><td class="num">Physical e-stop wired straight to the Teensy</td></tr>
+    <tr><td>Battery</td><td class="num">6S LiPo, 22.2&nbsp;V nominal, about 15&nbsp;min per pack</td></tr>
+    <tr><td>Rails</td><td class="num">Two LM2596 buck converters make the 12&nbsp;V and 5&nbsp;V rails for the team PCB (12&nbsp;V buzzer, 5&nbsp;V sensors)</td></tr>
+    <tr><td>Jetson</td><td class="num">Powered by a Waveshare UPS, which keeps its supply separate from the 22.2&nbsp;V pack</td></tr>
+    <tr><td>Motor drives</td><td class="num">Each ODrive S1 takes the pack voltage (about 22&nbsp;V in the diagram) and drives its motor</td></tr>
+    <tr><td>E-stop</td><td class="num">Wired to the Teensy (J15 on the PCB)</td></tr>
+  </table>
+  <h3>What connects where</h3>
+  <table class="kv">
+    <tr><td>Jetson USB</td><td class="num">OAK-D-W camera; LiDAR (UART to USB); USB to the Teensy 4.1</td></tr>
+    <tr><td>Teensy: sonars</td><td class="num">4 sonars on the PCB&rsquo;s sonar headers, sharing one 3.3&nbsp;V-safe echo input through the LM393 circuit</td></tr>
+    <tr><td>Teensy: I&sup2;C</td><td class="num">BNO055 IMU (and the compass), on the PCB&rsquo;s I&sup2;C headers</td></tr>
+    <tr><td>Teensy: CAN</td><td class="num">CTX/CRX header to the two ODrive S1s</td></tr>
+    <tr><td>Teensy: other</td><td class="num">Buzzer (through a MOSFET) and the e-stop input</td></tr>
+  </table>
+  <h3>The team PCB</h3>
+  <p>The team PCB was designed by our sensor lead, to put power, ground and signal in organised headers, with a dedicated e-stop, buzzer and sonar circuit and fewer loose wires.</p>
+  <div class="photo-grid"><a href="../assets/img/av-pcb-photo.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/av-pcb-photo.jpg" alt="The built team PCB with the Teensy 4.1 mounted on it" loading="lazy"><figcaption>The built team PCB</figcaption></figure></a><a href="../assets/img/av-pcb-render.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/av-pcb-render.jpg" alt="3D render of the team PCB" loading="lazy"><figcaption>3D render of the board</figcaption></figure></a></div>
+  <table class="kv">
+    <tr><td>Power in</td><td class="num">Connector for external 5&nbsp;V and 12&nbsp;V; a jumper selects external 5&nbsp;V or the Teensy&rsquo;s USB power; voltage indicators</td></tr>
+    <tr><td>I&sup2;C</td><td class="num">3 headers; pinout top to bottom: GND, 3.3&nbsp;V, SCL, SDA</td></tr>
+    <tr><td>UART or CAN</td><td class="num">One header, with the same pinout as J3&ndash;J8</td></tr>
+    <tr><td>UART</td><td class="num">6 headers</td></tr>
+    <tr><td>Sonar</td><td class="num">6 headers</td></tr>
+    <tr><td>Safety and alerts</td><td class="num">E-STOP button connection and a 12&nbsp;V buzzer</td></tr>
+    <tr><td>Extras</td><td class="num">4 auxiliary GND pins, 4 auxiliary 5&nbsp;V pins, 2 auxiliary headers</td></tr>
   </table>
 
-  <h2>Mechanical design</h2>
+  <h2 id="mechanical" style="scroll-margin-top:72px">Mechanical design</h2>
   <p>Designed by our mechanical lead as one CAD model, then built from two plates, four side walls and 3D-printed mounts. Every sensor has a printed home held by at least two screws, so it points the same way after every rebuild.</p>
   <div class="photo-grid"><a href="../assets/img/av-cad-robot.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3;object-fit:contain;background:#000" src="../assets/img/av-cad-robot.jpg" alt="CAD model of the whole robot: grey chassis and drivetrain, orange printed mounts, blue sensors and electronics, with the compass mast on top" loading="lazy"><figcaption>The whole robot in one CAD model</figcaption></figure></a><a href="../assets/img/av-cad-drivetrain.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3;object-fit:contain;background:#000" src="../assets/img/av-cad-drivetrain.jpg" alt="CAD of one side of the drivetrain: a brushless motor in a printed clamp, belt pulleys and two hex axles in bearings" loading="lazy"><figcaption>One motor per side drives both wheels by belt</figcaption></figure></a><a href="../assets/img/av-cad-exploded.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3;object-fit:contain;background:#000" src="../assets/img/av-cad-exploded.jpg" alt="Exploded CAD view, bottom to top: base plate, side walls with drivetrain, top plate, electronics, sensor bars and compass mast" loading="lazy"><figcaption>Exploded: base plate up to the compass mast</figcaption></figure></a><a href="../assets/img/av-cad-front.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3;object-fit:contain;background:#000" src="../assets/img/av-cad-front.jpg" alt="Front CAD view showing the camera guard, front sensor bar, LiDAR bracket and compass mast" loading="lazy"><figcaption>Front: camera guard, sensor bar, LiDAR</figcaption></figure></a></div>
   <table class="kv">
@@ -81,15 +172,184 @@
     <tr><td>Stability</td><td class="num">Tips sideways at <strong>48&deg;</strong> (tilt test): centre of gravity 0.116&nbsp;m up on a 167&nbsp;mm wheelbase</td></tr>
     <tr><td>Grip</td><td class="num">The motors make more torque than the tyres can hold, so pulling is limited by grip, not power</td></tr>
   </table>
+  <h3>Design choices and why</h3>
+  <table class="kv">
+    <tr><td>Hexagonal axles</td><td class="num">The pulleys and wheels key onto the hex, so torque transfers without slipping. Each axle runs in two ball bearings, one in each side wall</td></tr>
+    <tr><td>Belt drive</td><td class="num">One motor per side through a 15T&rarr;36T belt (2.4&nbsp;:&nbsp;1); a second 1&nbsp;:&nbsp;1 belt links the front and rear axles so all four wheels push. The motor clamps slide to tension the belts</td></tr>
+    <tr><td>Skid steer</td><td class="num">No steering parts to bend or break</td></tr>
+    <tr><td>Low tow hitch</td><td class="num">A bearing in the base plate, 37&nbsp;mm up and below the axles, on the centreline at the rear, so the rope pulls the robot down onto its wheels instead of lifting the front (tug of war)</td></tr>
+    <tr><td>Skids</td><td class="num">Built into the base plate to cover the belt pulleys: 23&nbsp;mm clearance under the skids and 33&nbsp;mm under the plate, for rough ground</td></tr>
+    <tr><td>Battery low at the back</td><td class="num">On the base plate, so the centre of gravity is 0.116&nbsp;m up; the robot tips sideways at 48&deg;, about 0.7&nbsp;g to lift a wheel pair</td></tr>
+    <tr><td>Grip-limited</td><td class="num">The motors make more torque than the tyres can hold, so pulling is limited by grip, not motor power</td></tr>
+    <tr><td>Size</td><td class="num">Under 12&nbsp;in long and wide, and under 12&nbsp;in tall to the camera; only the compass mast is taller</td></tr>
+    <tr><td>Camera</td><td class="num">The OAK-D-W sits on the front post in a printed guard: high for a clear forward view, shielded from knocks (camera at 0.26&nbsp;m)</td></tr>
+    <tr><td>LiDAR</td><td class="num">In a pocket of the front cross bracket, scanning 11&nbsp;cm above the ground: low enough to see the course blocks and other robots</td></tr>
+    <tr><td>Compass</td><td class="num">On a 17&nbsp;in carbon mast, clear of the magnetic fields of the motors and battery</td></tr>
+    <tr><td>Sonars and TF-Luna</td><td class="num">Sonars front, left and right plus one rear, and 2 TF-Luna lasers on one printed front bar under the top plate</td></tr>
+    <tr><td>Printed sensor mounts</td><td class="num">Every sensor sits on a printed mount that locates on the chassis with at least two screws, so it points the same way after every rebuild (9 sensors on 5 printed mounts)</td></tr>
+    <tr><td>Stack-up</td><td class="num">Base plate (7&nbsp;mm) &rarr; 4 side walls carrying axles, bearings and motors &rarr; top plate that every board screws to &rarr; electronics (team PCB, Jetson in a vented cage, camera post) &rarr; sensor bars &rarr; battery holder &rarr; compass mast</td></tr>
+  </table>
 
-  <h2>How it works</h2>
-  <p>The pipeline is <strong>sense, perceive, decide, plan, guard, act</strong>. Three YOLO detectors (one off the shelf, two trained by the team on synthetic renders) spot people, other robots and the course blocks, and Kalman filters track pose and moving objects. A language-model planner, Claude online or a local Qwen2.5-3B offline, <strong>only picks from a menu of 34 vetted skills</strong>. It never drives. A* plans the route, DWA steers along it, and a safety supervisor is the only path to the wheels.</p>
-  <p>I set the split I also used on my gimbal projects: the <strong>Teensy runs the real-time loop</strong>, and the Jetson sends setpoints and reads state. If commands stop, the Teensy stops the wheels within 0.25&nbsp;s. Five layers sit between a bad command and a moving wheel: the e-stop, Teensy firmware, the ODrive watchdog, the base driver and the safety supervisor.</p>
-
-  <h2>Simulation</h2>
-  <p>The team tested in CoppeliaSim on a model of our real campus meadow, built from USGS 1&nbsp;m elevation data and OpenStreetMap paths. Every competition event was simulated: hill race, tug of war, hunter, evader and trading post.</p>
-
-  <h2>Results</h2>
+<h2 id="safety" style="scroll-margin-top:72px">Safety: five layers between a bad idea and a moving wheel</h2>
+  <p>The design assumption is that every layer above the wheels can fail. So the layers sit in different places: two on the Jetson, two in firmware or drive hardware, one a button. If the Jetson freezes, the Teensy and the ODrive stop the wheels without it.</p>
+<figure style="margin:24px 0"><svg viewBox="0 0 480 430" style="width:100%;height:auto;color:var(--text-dim)" role="img" aria-label="Safety chain: a velocity command passes the safety supervisor, the base driver, the Teensy firmware and the ODrive watchdog before it reaches the wheels, and the physical e-stop goes straight to the Teensy" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="currentColor"><defs><marker id="p2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="10" y="8" width="460" height="40" rx="6"/><rect x="10" y="72" width="300" height="56" rx="6" style="stroke:var(--accent)" stroke-width="2"/><rect x="10" y="152" width="300" height="56" rx="6"/><rect x="10" y="232" width="300" height="56" rx="6"/><rect x="10" y="312" width="300" height="56" rx="6"/><rect x="10" y="392" width="460" height="32" rx="6"/><line x1="160" y1="48" x2="160" y2="72" marker-end="url(#p2)"/><line x1="160" y1="128" x2="160" y2="152" marker-end="url(#p2)"/><line x1="160" y1="208" x2="160" y2="232" marker-end="url(#p2)"/><line x1="160" y1="288" x2="160" y2="312" marker-end="url(#p2)"/><line x1="160" y1="368" x2="160" y2="392" marker-end="url(#p2)"/><line x1="470" y1="260" x2="310" y2="260" marker-end="url(#p2)"/></g><g text-anchor="middle"><text x="240.0" y="32.0">Any command: planner, skill, joystick, language model</text><text x="160.0" y="96.5">5  Safety supervisor</text><text x="160.0" y="111.5" font-size="10.5">modes · latched faults · stopping rule</text><text x="160.0" y="176.5">4  base_driver</text><text x="160.0" y="191.5" font-size="10.5">timeout · speed/accel limits · disarm</text><text x="160.0" y="256.5">2  Teensy firmware</text><text x="160.0" y="271.5" font-size="10.5">command watchdog 250 ms · hard speed clamp</text><text x="160.0" y="336.5">3  ODrive watchdog</text><text x="160.0" y="351.5" font-size="10.5">0.5 s · its own speed limit</text><text x="240.0" y="412.0">Wheels</text><text x="325" y="238" font-size="10.5" text-anchor="start">1  Physical e-stop</text><text x="325" y="252" font-size="10.5" text-anchor="start">straight to the Teensy,</text><text x="325" y="282" font-size="10.5" text-anchor="start">no Jetson involved</text><text x="172" y="144" font-size="10.5" text-anchor="start">/cmd_vel_safe</text></g></svg><figcaption style="font-size:13px;color:var(--text-mute);margin-top:8px">Layer numbers follow the team&rsquo;s safety slide. The supervisor can always say no; the layers below it exist for when it can&rsquo;t.</figcaption></figure>
+<table class="kv">
+    <tr><td>1 &middot; E-stop</td><td class="num">Physical button wired to the Teensy: both motors idle, no Jetson involved</td></tr>
+    <tr><td>2 &middot; Teensy firmware</td><td class="num">E-stop pin, command watchdog (zeroes the wheels after 250&nbsp;ms of silence), hard speed clamp</td></tr>
+    <tr><td>3 &middot; ODrive watchdog</td><td class="num">Hardware watchdog at 0.5&nbsp;s and the drive&rsquo;s own speed limit, so it stops even if the Teensy dies</td></tr>
+    <tr><td>4 &middot; base_driver</td><td class="num">Command timeout, speed and acceleration limits, disarm on any drive fault</td></tr>
+    <tr><td>5 &middot; Supervisor</td><td class="num">Modes, latched faults, stale-sensor checks, tip detection, lost-phone stop; the stopping rule below</td></tr>
+    <tr><td>Stopping rule</td><td class="num"><strong>d_free &ge; v&sup2;/2a + vT + margin</strong>, checked along the swept arc: free distance must cover braking distance at the allowed deceleration <em>a</em>, plus the distance travelled during reaction time <em>T</em>, plus a margin</td></tr>
+    <tr><td>Per event</td><td class="num">A clock and a geofence 1&nbsp;m inside the course line sit under every event, in addition to the chain</td></tr>
+  </table>
+<h2 id="sensing" style="scroll-margin-top:72px">Sensing in detail</h2>
+  <p>The seven-sensor table above shows what covers what. Three pieces of the sensing stack are worth a closer look, two of them mine.</p>
+<h3>Four sonars on one pin</h3>
+  <p>The HC-SR04 echo is 5&nbsp;V, which a Teensy pin must never see. Each sonar&rsquo;s echo goes through its own 10&nbsp;k&Omega; resistor into <strong>one LM393 comparator</strong> with a 0.58&nbsp;V threshold, so four sonars share a single 3.3&nbsp;V-safe input.</p>
+<table class="kv">
+    <tr><td>One sonar active</td><td class="num">Node sits at 5&nbsp;V &divide; 4 = 1.25&nbsp;V, above the 0.58&nbsp;V threshold, so the line goes LOW (echo in flight)</td></tr>
+    <tr><td>All quiet</td><td class="num">Node at 0&nbsp;V; a pull-up holds the pin at 3.3&nbsp;V</td></tr>
+    <tr><td>Firmware</td><td class="num">One sonar per 40&nbsp;ms slot, in the order front, rear, left, right so back-to-back pings never face the same way; a stuck line is detected and counted</td></tr>
+    <tr><td>Result</td><td class="num">160&nbsp;ms per sweep, about 6&nbsp;Hz per sonar (measured 5.9&ndash;6.3&nbsp;Hz), one pin instead of four</td></tr>
+  </table>
+<h3>One timeline for every reading (my part)</h3>
+  <p>Sensor fusion fails quietly when readings carry the wrong time. I wrote the timing rules and the code that enforces them, so the team could develop fusion by replaying logs instead of driving the robot every time.</p>
+<table class="kv">
+    <tr><td>Clock</td><td class="num"><strong>Robot time = time.monotonic()</strong> on the Jetson. The wall clock jumps when NTP syncs, and the robot&rsquo;s own network has no NTP, so wall time is never used for fusion</td></tr>
+    <tr><td>Rule</td><td class="num">Stamp at <em>measurement</em>, not at sending: serial buffering and Wi-Fi add variable delay, and 10&nbsp;ms is 1&nbsp;cm at 1&nbsp;m/s</td></tr>
+    <tr><td>Teensy clock</td><td class="num">64-bit microsecond counter (a 32-bit <code class="inline">micros()</code> wraps every 71.6&nbsp;min); any backwards jump can only mean a reboot, which is logged</td></tr>
+    <tr><td>Mapping</td><td class="num">Per line, arrival minus Teensy time is offset plus transport delay; delay is never negative, so the minimum over a 10&nbsp;s sliding window is the best offset estimate. Error stays under about 1&nbsp;ms and follows crystal drift</td></tr>
+    <tr><td>HTTP sources</td><td class="num">The camera host asks the robot&rsquo;s clock 5 times, keeps the fastest round trip, and re-syncs every 10&nbsp;s. A wall-clock timestamp is rejected with a 400</td></tr>
+    <tr><td>Log</td><td class="num">One JSON-lines file per session: measurement time, source, the device&rsquo;s own raw time, arrival time and a sequence counter. Sorting by time gives one merged timeline to replay into a filter</td></tr>
+    <tr><td>Tests</td><td class="num">Clock sync, a fake Teensy and the HTTP path are unit-tested with no hardware</td></tr>
+  </table>
+<h3>Six Kalman filters, one idea: trust what agrees</h3>
+  <p>Every sensor is a little wrong in its own way. A Kalman filter trusts each one where it is good and ignores readings that disagree. The team runs six, built mainly by the software lead.</p>
+<table class="kv">
+    <tr><td>Robot pose (EKF)</td><td>x, y, heading, speed, 2 gyro biases, from wheels, 2 IMUs, stops, landmarks</td><td class="num">robot_localization</td></tr>
+    <tr><td>Object tracker</td><td>Position, velocity, &ldquo;coming at me&rdquo;, from YOLO boxes + stereo depth</td><td class="num">object_tracker.py</td></tr>
+    <tr><td>Robot tracker</td><td>Other robots&rsquo; motion, from depth + LiDAR motion + the picture</td><td class="num">robots.py</td></tr>
+    <tr><td>Block tracker</td><td>Each block&rsquo;s spot on the map, from the block detector + ranging</td><td class="num">blocks.py</td></tr>
+    <tr><td>Camera tilt</td><td>OAK-D pitch and height, from floor-plane fits</td><td class="num">tilt.py</td></tr>
+    <tr><td>Sonar + lane</td><td>Clean ranges and lane centre, from sonar echoes and floor lines</td><td class="num">sonar_filter.py &middot; lane_keep.py</td></tr>
+  </table>
+  <p>&ldquo;Coming toward me&rdquo; is a filtered closing speed. It decides when the robot hides, when the evader flees and what the language model is told.</p>
+<h2 id="drift" style="scroll-margin-top:72px">Fixing odometry drift</h2>
+  <p>A small gyro error adds up every lap. These are real runs on the robot, not simulation: a square of 0.4&nbsp;m sides driven five times (20 corners) on hardwood in a taped 3&nbsp;ft by 5&nbsp;ft box, with the LiDAR as ground truth (scan matching against the room). In the animations the dots are where the robot really went; the orange line is where it believed it went.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:20px 0"><figure style="margin:0"><video src="../assets/img/av-drift-square.mp4" poster="../assets/img/av-drift-square.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Five-lap square before and after the fix" style="display:block;width:100%;aspect-ratio:1040/360;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">5 laps &middot; before | after</figcaption></figure><figure style="margin:0"><video src="../assets/img/av-drift-straight.mp4" poster="../assets/img/av-drift-straight.jpg" autoplay loop muted playsinline preload="metadata" aria-label="One metre straight before and after the fix" style="display:block;width:100%;aspect-ratio:1040/360;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">1 m straight &middot; before | after</figcaption></figure><figure style="margin:0"><video src="../assets/img/av-drift-spin.mp4" poster="../assets/img/av-drift-spin.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Five spins in place, with the LiDAR-measured centre" style="display:block;width:100%;aspect-ratio:1040/360;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">5 spins in place &middot; LiDAR</figcaption></figure></div>
+<table class="kv">
+    <tr><td>Measure</td><td>Before</td><td class="num">After</td></tr>
+    <tr><td>5-lap square, heading</td><td>about 150&deg; off</td><td class="num"><strong>4&deg;</strong> off (second run 7.4&deg;)</td></tr>
+    <tr><td>5-lap square, distance from start</td><td>walked away</td><td class="num"><strong>1.1&nbsp;cm</strong> (first run 4.7&nbsp;cm)</td></tr>
+    <tr><td>Gyro vs. LiDAR, 5 full turns</td><td>3.2% apart (scale set to 1.032)</td><td class="num"><strong>0.25%</strong></td></tr>
+    <tr><td>1&nbsp;m straight, sideways</td><td>3.5&nbsp;cm</td><td class="num"><strong>0.7&nbsp;cm</strong></td></tr>
+    <tr><td>Odometry vs. LiDAR (square)</td><td>16.6&nbsp;cm and 15.3&deg; off</td><td class="num">4.8 and 4.0&nbsp;cm off</td></tr>
+  </table>
+  <p><strong>The fix was one idea:</strong> before, every corner turned 90&deg; from wherever the robot happened to be pointing, so each small error was passed to the next corner. Now <strong>every corner ends on a fixed gyro heading</strong>, so one corner&rsquo;s error cannot carry into the next. The gyro scale and track width were also calibrated. In simulation the same fixes (calibrated track width and gyro plus heading control) bring a loop-the-loop that was 76&nbsp;cm off to 0.6&nbsp;cm. After the fix, the limit is the robot&rsquo;s own position estimate, about 4&nbsp;cm off the LiDAR. The left drive starting a moment late after reversing shows as a small wobble on each side of the square.</p>
+<h2 id="perception" style="scroll-margin-top:72px">Perception: three trained eyes</h2>
+  <p>Three YOLO detectors tell the robot what it sees: one off the shelf, two trained by the team. Lane lines and sidewalk edges are found without any AI, with plain image maths, so they still work with no model loaded.</p>
+<table class="kv">
+    <tr><td>Detector</td><td>Trained on</td><td class="num">How good</td></tr>
+    <tr><td>People + everyday things<br>YOLOv8n, ready-made</td><td>COCO: about 118,000 labelled photos, 80 classes</td><td class="num">Slows the robot near people; &ldquo;find the bottle&rdquo;</td></tr>
+    <tr><td>Other robots<br>YOLOv8n, custom</td><td>5,621 pictures: 2,000 rendered, 1,200 real kit photos pasted onto rendered floors, 2,741 from four open datasets (CC BY 4.0)</td><td class="num">mAP50 <strong>0.92</strong> on robots it never trained on; precision 0.88, recall 0.87; 0.95 mAP50 on real photos only</td></tr>
+    <tr><td>Course blocks<br>YOLO11n, custom</td><td>1,500 renders from the team&rsquo;s own renderer</td><td class="num">mAP50 <strong>0.76</strong> on new renders (a first version: nearly every block close up, fewer past 12&nbsp;m)</td></tr>
+  </table>
+<h3>Synthetic data, because nobody can photograph thousands of blocks</h3>
+<table class="kv">
+    <tr><td>Robots</td><td class="num">three.js draws random 18&ndash;32&nbsp;cm robots (2&ndash;6 wheels, tracks, mecanum, lidar, camera bars) from the robot camera&rsquo;s height of 12&ndash;35&nbsp;cm; labels are exact</td></tr>
+    <tr><td>Blocks</td><td class="num">A NumPy + OpenCV renderer draws the real block (measured 397 &times; 194 &times; 194&nbsp;mm, five paints, paint on the outer faces only) at 0.5&ndash;20&nbsp;m on random grass, sky and light</td></tr>
+    <tr><td>Labels</td><td class="num">Every pixel knows which block it came from, so every box is exact even for half-hidden blocks; no hand labelling</td></tr>
+    <tr><td>On the robot</td><td class="num">Colour, size and on-the-floor checks reject fake blocks before they enter the map as obstacles and targets</td></tr>
+    <tr><td>Why it matters</td><td class="num">The robot recognises a block long before its depth camera can measure it (recognition ~10&nbsp;m, depth ~4&nbsp;m)</td></tr>
+  </table>
+<h3>Robots are recognised by two layers that must agree</h3>
+  <p>Layer one needs no training: <code class="inline">robots.py</code> asks whether something is robot-sized (about 30&nbsp;cm), on the floor, and whether a Kalman filter says it is moving and coming at us. Layer two is the YOLO network, which says whether it <em>looks</em> like a robot. Depth gives distance and speed, LiDAR gives motion, the picture confirms. When both agree the track carries <code class="inline">camera_says_robot: true</code> and the planner hears &ldquo;robot, 2.1&nbsp;m ahead-left, coming toward you&rdquo;.</p>
+  <p>A sighting becomes a decision 2&ndash;3 times a second on the Jetson: camera picture, the network draws a box, the depth camera says how far, a Kalman filter says whether it moves or approaches, then the robot decides to avoid, approach, shoot or hide.</p>
+<h2 id="planning" style="scroll-margin-top:72px">Planning around blocks it can see but cannot yet measure</h2>
+<table class="kv">
+    <tr><td>Costmaps</td><td class="num">Camera depth points, sonar, LiDAR and TF-Luna ranges become a grid of free and blocked cells, padded by the robot&rsquo;s radius</td></tr>
+    <tr><td>A* + DWA</td><td class="num">A* finds the global route; the Dynamic Window Approach steers along it and dodges anything new</td></tr>
+    <tr><td>Tangent paths</td><td class="num">Blocks are recognised out to ~10&nbsp;m but depth only reaches ~4&nbsp;m, so each recognised block gets a <strong>0.585&nbsp;m keep-out circle</strong> and the route is the shortest mix of straight lines and arcs around them, planned from 10&nbsp;m away</td></tr>
+    <tr><td>Trading post order</td><td class="num">All <strong>4! = 24</strong> visit orders are compared and re-checked every leg</td></tr>
+    <tr><td>Speed on arcs</td><td class="num">Speed is capped at &radic;(a&middot;R) before each arc, from the course lecture</td></tr>
+    <tr><td>Docking</td><td class="num">The LiDAR finds the post&rsquo;s U shape and fits it; the posts also carry ArUco tags (see the course section)</td></tr>
+    <tr><td>Result</td><td class="num">0 collisions on a simulated 3-block route</td></tr>
+  </table>
+<h2 id="llm-planner" style="scroll-margin-top:72px">The language-model planner: it picks skills, it never drives</h2>
+  <p>You type &ldquo;visit the blue, yellow and orange blocks&rdquo; and the robot plans and drives it. The safe way to put a language model on a robot is to take the wheels away from it. The model only chooses from a fixed menu of <strong>34 vetted skills</strong>, each with hard limits, and the wheel speeds always come from tested code.</p>
+<table class="kv">
+    <tr><td>Brain switch</td><td class="num">One tap on the phone: Auto (Claude first, then the Jetson&rsquo;s own model), Claude (Haiku, Sonnet or Opus, online only), Jetson (Qwen2.5-3B, ~2&nbsp;GB, no internet) or Rules (instant, no AI)</td></tr>
+    <tr><td>Why a 3B model</td><td class="num">Small enough that ROS and the camera keep running beside it on the 8&nbsp;GB Jetson</td></tr>
+    <tr><td>Validation</td><td class="num">Output is JSON restricted to real skill names; every plan is checked for real skills and safe numbers, and a bad plan gets one retry</td></tr>
+    <tr><td>Limits (examples)</td><td class="num">drive_forward 0.2&ndash;8&nbsp;m at up to 1.2&nbsp;m/s; turns split into pieces of at most 120&deg;; at most 8 steps per plan</td></tr>
+    <tr><td>Executor</td><td class="num">Runs one step at a time and checks feedback before the next</td></tr>
+    <tr><td>Offline</td><td class="num">The robot never needs the internet to drive; offline, the Jetson model and the rule parser plan</td></tr>
+  </table>
+<h3>The model reads a summary, not the camera</h3>
+  <p>The camera code does the seeing; the model only reads the result, published at 1&nbsp;Hz. It is short on purpose (the nearest five objects, directions in words) so a small model can use it, and anything older than 1&nbsp;s is dropped so an old &ldquo;all clear&rdquo; cannot fool it.</p>
+<pre class="code">/skills/world  <span class="c">(1 Hz, stale inputs dropped)</span>
+{"objects_seen": [
+  {"what": "person", "m": 1.3, "dir": "ahead",
+   "moving": true, "coming_toward_me": true},
+  {"what": "block_blue", "m": 6.2, "dir": "left"}],
+ "robots_seen": [{"m": 2.1, "dir": "slightly left"}],
+ "free_ahead_m": 1.8, "sonar_front_m": 1.23,
+ "motion": {"speed_mps": 0.12, "heading_deg": 45}}</pre>
+<h3>The skill menu, and how events become sentences</h3>
+<table class="kv">
+    <tr><td>Move</td><td class="num">stop, wait, drive_forward, go_relative, turn, turn_to_heading, go_to, follow_path, return_to_start, save_place, go_to_place</td></tr>
+    <tr><td>See + decide</td><td class="num">look_around, report, find_open_space, find_object, pass_object, orbit_object, visit_objects, follow_wall, hide, look_for_robot</td></tr>
+    <tr><td>Competition</td><td class="num">tug_pull, trade, hill_race, hunt, escape_to_zone, beep, wait_until_found, new_round, go_to_color, figure8</td></tr>
+    <tr><td>Hill race</td><td class="num">&ldquo;race 20 meters&rdquo;: follows the lane lines, holds heading, brakes before each turn</td></tr>
+    <tr><td>Hunter</td><td class="num">&ldquo;new round as hunter then search and destroy&rdquo;: waits to 1:00, scans, closes in, fires only within 18&nbsp;in</td></tr>
+    <tr><td>Evader</td><td class="num">&ldquo;hide then wait until you&rsquo;re found then escape&rdquo;: hides, holds still, flees the moment it is found</td></tr>
+    <tr><td>Trading post</td><td class="num">&ldquo;visit all four posts&rdquo;: best order, smooth paths around blocks, dock and beep</td></tr>
+  </table>
+  <p>A closed-loop skill shows how the pieces fit. &ldquo;Find the blue block&rdquo; turns, stops and looks (a moving camera blurs), confirms on two frames in a row so it is not a fluke, plans a smooth path around every known block, drives while re-planning if a block moves, then stops 0.35&nbsp;m away and squares up. A sample report: found the bottle after turning 132&deg; in 9.8&nbsp;s; stopped 0.34&nbsp;m away (asked 0.35&nbsp;m), 1&deg; off.</p>
+<h2 id="operations" style="scroll-margin-top:72px">Operations: seeing why it did what it did</h2>
+<table class="kv">
+    <tr><td>Phone panel</td><td class="num">A web page hosted on the Jetson, no app: E-STOP, ARM, AUTO, joystick, live view, &ldquo;Ask D.E.N.S.S.&rdquo;, one-tap event buttons. Shows who decided (rules or the model), what it chose and how fast. Password protected</td></tr>
+    <tr><td>Pre-flight</td><td class="num">GO / NO GO check of battery, sensors, slope and firmware before AUTO; if the phone drops, the robot stops</td></tr>
+    <tr><td>Foxglove</td><td class="num">The engineering view over the robot&rsquo;s ROS&nbsp;2 topics: camera with detection boxes, 3D costmap and planned path, tracked objects, the world summary the model reads, safety state, range plots, and commanded speed against measured wheel speed. View only; it cannot drive</td></tr>
+    <tr><td>Bandwidth</td><td class="num">A topic whitelist lets only small topics through (compressed camera about 0.5&nbsp;MB/s, no raw depth) and old messages are dropped, so a slow link skips frames instead of lagging</td></tr>
+    <tr><td>Recording</td><td class="num">Every run is saved as an MCAP file and replays frame by frame with no robot or ROS needed: replay a failed event, compare runs, tune PID gains from live plots</td></tr>
+    <tr><td>Lichtblick</td><td class="num">Free open-source twin of Foxglove with the same layouts, no internet or account needed, for the event field</td></tr>
+    <tr><td>Networks</td><td class="num">Hotspot or campus Wi-Fi when online (Foxglove reaches the robot over Tailscale and the planner can use Claude); offline, the robot&rsquo;s own Wi-Fi network. One tap picks it, and a failed choice falls back to the robot&rsquo;s own network after 40&nbsp;s. Three ways in: Wi-Fi, Tailscale or an Ethernet cable</td></tr>
+    <tr><td>My bench tools</td><td class="num">Speed and acceleration sweeps, coast-down, drive straight, square; each writes CSVs with a robot-time header for the reports</td></tr>
+  </table>
+  <p>The point of all this is that a run that goes wrong can be replayed exactly as the robot saw and thought it, the real cause fixed and tested again in minutes.</p>
+<h2 id="simulation" style="scroll-margin-top:72px">Simulation</h2>
+  <p>The team tested every event in <strong>CoppeliaSim on a model of our real campus</strong> before touching the robot. The terrain is real: the ground is the USGS 3DEP bare-earth elevation model (1&nbsp;m grid, buildings and trees removed, about 10&nbsp;cm vertical error), turned into a height map with NumPy and Pillow; buildings and walkways come from OpenStreetMap through the Overpass API. Both are loaded into CoppeliaSim through its ZMQ remote API. A grade profile along the race route is extracted from the same data.</p>
+<table class="kv">
+    <tr><td>Terrain source</td><td class="num">USGS 3DEP 1&nbsp;m elevation &rarr; height map (NumPy + Pillow) &rarr; CoppeliaSim heightfield</td></tr>
+    <tr><td>Campus</td><td class="num">Buildings and walkways from OpenStreetMap (Overpass API)</td></tr>
+    <tr><td>Loading</td><td class="num">CoppeliaSim ZMQ remote API; a scene-builder script assembles the meadow</td></tr>
+    <tr><td>Slope</td><td class="num">Median <strong>2.5&deg;</strong> across the sim terrain box; <strong>9.1&deg;</strong> at the 90th percentile on the hill-race walkway</td></tr>
+    <tr><td>Why real slope</td><td class="num">On a side slope gravity pulls a skid-steer robot sideways, so the heading loop and the drift work matter for the hill race</td></tr>
+    <tr><td>Robot model</td><td class="num">The robot&rsquo;s CAD with a simulated camera and LiDAR; the on-screen overlay shows the camera with detections, a LiDAR and plan view, the safety state, speed and limits, and contacts</td></tr>
+    <tr><td>LiDAR data</td><td class="num">50,000 simulated, labelled LiDAR scans, plus a mount-and-sunlight sweep, used to study how the sensor behaves</td></tr>
+  </table>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:20px 0"><figure style="margin:0"><video src="../assets/img/av-sim-hill.mp4" poster="../assets/img/av-sim-hill.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Hill race in the campus simulation: the robot follows lane lines up a walkway" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">Hill race &middot; 76 m</figcaption></figure><figure style="margin:0"><video src="../assets/img/av-sim-tug.mp4" poster="../assets/img/av-sim-tug.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Tug of war in the simulation against an equal robot" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">Tug of war &middot; equal robot</figcaption></figure><figure style="margin:0"><video src="../assets/img/av-sim-hunter.mp4" poster="../assets/img/av-sim-hunter.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Hunter in the simulation closing on another robot" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">Hunter &middot; shot inside 18 in</figcaption></figure><figure style="margin:0"><video src="../assets/img/av-sim-post.mp4" poster="../assets/img/av-sim-post.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Trading post in the simulation: the LiDAR finds the post and docks" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">Trading post &middot; 4 of 4 docked</figcaption></figure><figure style="margin:0"><video src="../assets/img/av-sim-evader.mp4" poster="../assets/img/av-sim-evader.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Evader in the simulation hiding behind a trading post, then escaping" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">Evader &middot; hides, then escapes</figcaption></figure><figure style="margin:0"><video src="../assets/img/av-sim-meadow.mp4" poster="../assets/img/av-sim-meadow.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Fly-around of the simulated Engineering Meadow, with real terrain and campus buildings" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--bg-sunk)"></video><figcaption style="margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)">Fly-around &middot; Engineering Meadow</figcaption></figure></div>
+<table class="kv">
+    <tr><td>Hill race</td><td class="num">76&nbsp;m course; lane lines correct the pose; worst case <strong>10&nbsp;cm</strong> off the lane</td></tr>
+    <tr><td>Tug of war</td><td class="num">Against an equal robot</td></tr>
+    <tr><td>Hunter</td><td class="num">Closes to 18&nbsp;in and fires; a valid shot only counts inside 18&nbsp;in</td></tr>
+    <tr><td>Trading post</td><td class="num">LiDAR finds the post and docks: <strong>4 of 4</strong> posts, 0 collisions on a 3-block route</td></tr>
+    <tr><td>Evader</td><td class="num">Hides, holds still, escapes the moment it is found</td></tr>
+    <tr><td>Drift</td><td class="num">A loop-the-loop that ended 76&nbsp;cm off before calibration ended 0.6&nbsp;cm off after</td></tr>
+  </table>
+<h3>The competition course and the markers (my part)</h3>
+  <p>The course is a 100&nbsp;&times;&nbsp;100&nbsp;ft lawn split into four 50&nbsp;ft zones, with a trading post in each, a U of three 8&nbsp;&times;&nbsp;16&nbsp;&times;&nbsp;8&nbsp;in blocks, every opening facing outward. I built a CoppeliaSim model of that course from the organisers&rsquo; map and block files, and designed the navigation tags for it.</p>
+<table class="kv">
+    <tr><td>Scene builder</td><td class="num">A Python script drives CoppeliaSim over its remote API and builds the lawn, lines, a robot start marker, the four posts and all 16 tags, with the robot&rsquo;s CAD meshes as a visual model</td></tr>
+    <tr><td>Posts</td><td class="num">At (&plusmn;300, &plusmn;300)&nbsp;in, openings facing away from the centre, colours violet, red, blue and orange (changed once by the team on 30 Nov)</td></tr>
+    <tr><td>Tags</td><td class="num">ArUco DICT_4X4_50 (the biggest cells, easiest for a low-resolution camera), 6&nbsp;in square including the border, four per post</td></tr>
+    <tr><td>Tag IDs</td><td class="num">ID = 10 &times; post + side: 0 inside (the docking target), 1 back, 2 left, 3 right, so post 1 = 10&ndash;13 up to post 4 = 40&ndash;43</td></tr>
+    <tr><td>Inverted set</td><td class="num">A second print of white-on-black tags, for detectors set to read inverted markers</td></tr>
+    <tr><td>Status</td><td class="num">The builder has been run against a mock of the simulator; its visual checks in a live CoppeliaSim are still to be ticked off</td></tr>
+    <tr><td>Print check</td><td class="num">The printable PDF must measure the black square at exactly 4.5&nbsp;in; a mirrored tag decodes as the wrong ID, so tag orientation is one of the checks listed for the scene</td></tr>
+  </table>
+<h2 id="results" style="scroll-margin-top:72px">Results</h2>
   <table class="kv">
     <tr><td>5-lap square (real robot)</td><td class="num">Heading error 150&deg; &rarr; <strong>4&deg;</strong>; back to <strong>1.1&nbsp;cm</strong> from the start</td></tr>
     <tr><td>1&nbsp;m straight (real robot)</td><td class="num">Sideways drift 3.5&nbsp;cm &rarr; <strong>0.7&nbsp;cm</strong></td></tr>
@@ -99,13 +359,19 @@
     <tr><td>Robot detector</td><td class="num">mAP50 <strong>0.92</strong> on robots it never trained on</td></tr>
   </table>
   <p>Drift was the main lesson. Ending every corner on a fixed gyro heading stopped one corner's error from carrying into the next; the measurements come from the LiDAR, not the robot's own estimate.</p>
-
-  <h2>What's next</h2>
-  <ul>
-    <li>Reduce odometry error: the robot's own position estimate is still about 4&nbsp;cm off the LiDAR.</li>
-    <li>Fix the left drive starting late after reversing.</li>
-    <li>Add Raspberry Pis on the robot's own network for extra detectors (not built yet).</li>
-  </ul>
+<h2 id="libraries" style="scroll-margin-top:72px">Libraries and testing</h2>
+<table class="kv">
+    <tr><td>Middleware</td><td class="num">ROS&nbsp;2 Jazzy: rclpy, tf2, xacro, robot_state_publisher</td></tr>
+    <tr><td>Camera</td><td class="num">Luxonis DepthAI and depthai-ros</td></tr>
+    <tr><td>Vision + training</td><td class="num">Ultralytics YOLOv8 / YOLO11, PyTorch, ONNX Runtime, OpenCV, NumPy</td></tr>
+    <tr><td>Synthetic data</td><td class="num">three.js (Node) and the team&rsquo;s NumPy renderer; training in Colab</td></tr>
+    <tr><td>Language model</td><td class="num">llama.cpp / Ollama, Qwen2.5-3B-Instruct, the Claude API</td></tr>
+    <tr><td>Hardware I/O</td><td class="num">odrive 0.6.11, pyserial, Teensyduino (FlexCAN, Wire), ldlidar_stl_ros2</td></tr>
+    <tr><td>Tools</td><td class="num">Foxglove, rosbag2 / MCAP, CoppeliaSim, Tailscale, Colab</td></tr>
+    <tr><td>Testing</td><td class="num">pytest and GitHub Actions: <strong>1,800+ tests run on every push</strong>, per the team&rsquo;s deck. My timing code has its own hardware-free unit tests</td></tr>
+    <tr><td>Reference</td><td class="num">Error-state Kalman filter (Sol&agrave;, 2017) and the course lecture and sensor decks</td></tr>
+  </table>
+<div class="note">More algorithm detail for the planner, filters and detectors will be added here as the write-up grows.</div>
 
   <p style="margin-top:40px"><a href="../index.html#av">&larr; Back</a></p>
 </div>
@@ -115,5 +381,6 @@
   <span>Hand-built. No frameworks, no trackers.</span>
 </footer>
 
+<script src="../assets/motion.js?v=2" defer></script>
 </body>
 </html>
