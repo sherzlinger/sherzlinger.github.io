@@ -28,7 +28,8 @@
   <section class="overview" style="padding:0;border:0">
   <h2>Overview</h2>
   <div class="detail-top"><div class="build-media"><figure class="sim"><video src="../assets/img/av-robot.mp4" poster="../assets/img/av-robot-poster.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Walk-around of the robot: a blue chassis on four large off-road tyres, with the Jetson, wiring and sensors on top"></video><figcaption>Walk-around</figcaption></figure><div class="build-photos"><a href="../assets/img/av-robot.jpg?v=2" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot.jpg?v=2" alt="The finished robot: blue 4WD chassis on off-road tyres, the OAK-D-W camera in its printed guard, the team PCB on the top plate, the sensor bar and LiDAR at the front" loading="lazy"><figcaption>The finished robot</figcaption></figure></a><a href="../assets/img/av-robot-front.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot-front.jpg" alt="Side view of the finished robot: camera guard on its post, the team PCB and wiring on the top plate, blue side walls and off-road tyres" loading="lazy"><figcaption>Side view</figcaption></figure></a><a href="../assets/img/av-robot-outdoor.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot-outdoor.jpg" alt="The robot outdoors on grass, seen from the front with the camera guard and sensor bar" loading="lazy"><figcaption>Outdoors on the grass</figcaption></figure></a></div></div></div>
-  <p><strong>D.E.N.S.S.</strong> is our team's 4WD skid-steer ground vehicle for the ETE&nbsp;4851 Autonomous Vehicles course at Cal Poly Pomona. It competes in four events: tug of war, a hill speed race, search and destroy (hunter and evader), and a trading-post course where it docks at four marked posts. Everything runs on board, and it can plan with no internet.</p>
+  <p><strong>D.E.N.S.S.</strong> is a <strong>fully autonomous</strong> 4WD skid-steer tank our team built as part of the ETE&nbsp;4851 Autonomous Vehicles class at Cal Poly Pomona, where teams compete in four challenges: <strong>tug of war</strong>, a <strong>hill speed race</strong>, <strong>search and destroy</strong> (hunter and evader), and a <strong>trading post</strong> course where the robot docks at four marked posts. Given one sentence, such as &ldquo;visit all four posts&rdquo;, it senses, plans and drives itself with no remote control. Everything runs on board, and it can plan with no internet.</p>
+  <p><strong>Powered by</strong> an NVIDIA <strong>Jetson Orin Nano</strong> (perception, planning, ROS&nbsp;2), a Luxonis <strong>OAK-D-W</strong> depth camera, a <strong>Teensy&nbsp;4.1</strong> real-time controller, and <strong>two ODrive&nbsp;S1</strong> motor drivers on brushless motors, with a 360&deg; LiDAR, two TF-Luna lasers, four sonars, an IMU and a compass.</p>
 
   <h3>What I did</h3>
   <ul class="detail-list">
@@ -44,6 +45,18 @@
   </div>
   </section>
 
+  <h2>Sensors</h2>
+  <p>Seven kinds of sensors, each covering another&rsquo;s blind spot.</p>
+  <table class="kv">
+    <tr><td>Luxonis OAK-D-W</td><td class="num">Stereo depth camera: 3D point cloud, 127&deg; colour view, on-camera neural networks, built-in IMU (the Kalman filter&rsquo;s main gyro). Blind under 0.3&nbsp;m &rarr; covered by the sonars</td></tr>
+    <tr><td>LDROBOT D500 LiDAR</td><td class="num">360&deg; laser scan at 10&nbsp;Hz out to 12&nbsp;m, 11&nbsp;cm above the ground: obstacles, the posts&rsquo; U shape for docking, moving robots. Drops out in sunlight &rarr; covered by the camera</td></tr>
+    <tr><td>2 &times; TF-Luna</td><td class="num">Forward laser rangefinders, 0.2&ndash;8&nbsp;m, narrow 2&deg; beams, on the front sensor bar</td></tr>
+    <tr><td>4 &times; HC-SR04</td><td class="num">Ultrasonic sonars facing front, left, right and rear, ~6&nbsp;Hz each, sharing one 3.3&nbsp;V-safe input pin through a comparator</td></tr>
+    <tr><td>BNO055 IMU</td><td class="num">Fused absolute heading; double-checks the camera&rsquo;s gyro</td></tr>
+    <tr><td>MMC5603 compass</td><td class="num">Heading that never drifts, on a 17&nbsp;in carbon mast clear of the motors</td></tr>
+    <tr><td>ODrive encoders</td><td class="num">Wheel speed from both motors, read over CAN for odometry</td></tr>
+  </table>
+
   <h2>Components</h2>
   <table class="kv">
     <tr><td>Main computer</td><td class="num">NVIDIA Jetson Orin Nano Super 8&nbsp;GB (Ubuntu 24.04, JetPack 7, ROS 2 Jazzy)</td></tr>
@@ -52,10 +65,6 @@
     <tr><td>Motor drivers</td><td class="num">2 &times; ODrive S1, commanded over CAN from the Teensy; their encoders give wheel speed</td></tr>
     <tr><td>Drivetrain</td><td class="num">15T&rarr;36T belt reduction (2.4&nbsp;:&nbsp;1), a second 1&nbsp;:&nbsp;1 belt links front and rear axles; hex axles in ball bearings</td></tr>
     <tr><td>Wheels</td><td class="num">4 &times; 120&nbsp;mm tyres on 1.9&nbsp;in beadlock wheels, all four driven</td></tr>
-    <tr><td>Depth camera</td><td class="num">Luxonis OAK-D-W: stereo depth, 12&nbsp;MP colour, on-camera AI, built-in IMU</td></tr>
-    <tr><td>LiDAR</td><td class="num">LDROBOT D500 (LD19): 360&deg;, 10&nbsp;Hz, 12&nbsp;m, scanning 11&nbsp;cm above the ground</td></tr>
-    <tr><td>Rangefinders</td><td class="num">2 &times; TF-Luna lasers (0.2&ndash;8&nbsp;m) and 4 &times; HC-SR04 sonars (front, sides, rear)</td></tr>
-    <tr><td>Heading</td><td class="num">BNO055 IMU and an MMC5603 compass on a 17&nbsp;in carbon mast, clear of the motors</td></tr>
     <tr><td>Power</td><td class="num">6S LiPo (22.2&nbsp;V), LM2596 buck converters for 5&nbsp;V and 12&nbsp;V, Waveshare UPS for the Jetson; ~15&nbsp;min per pack</td></tr>
     <tr><td>Safety</td><td class="num">Physical e-stop wired straight to the Teensy</td></tr>
   </table>
