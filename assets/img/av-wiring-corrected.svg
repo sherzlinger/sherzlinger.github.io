@@ -216,38 +216,37 @@
 <path d="M1020 325 L1005 325" fill="none" stroke="#222222" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1005" cy="325" r="3.6" fill="#222222"/>
 <text x="980" y="198" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="bold" fill="#ef6c00">12 V</text>
-<rect x="1010" y="395" width="150" height="82" rx="6" fill="#f5f6f8" stroke="#4a4f57" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text x="1085.0" y="413" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2126">CAN transceiver</text>
-<text x="1085.0" y="428" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" font-weight="normal" fill="#5d636b">3.3 V module</text>
-<text x="1085.0" y="442" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" font-weight="normal" fill="#5d636b">required: the Teensy</text>
-<text x="1085.0" y="456" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" font-weight="normal" fill="#5d636b">has none on chip</text>
-<path d="M932 420 L1010 420" fill="none" stroke="#7cb342" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
-<path d="M932 440 L1010 440" fill="none" stroke="#7cb342" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<rect x="1010" y="395" width="150" height="82" rx="6" fill="#f5f6f8" stroke="#4a4f57" stroke-width="1.4"/>
+<text x="1085.0" y="413" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2126">CAN transceiver board</text>
+<text x="1085.0" y="428" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" font-weight="normal" fill="#5d636b">e.g. SN65HVD230, 3.3 V</text>
+<text x="1085.0" y="442" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" font-weight="normal" fill="#5d636b">(model unconfirmed)</text>
+<text x="1085.0" y="456" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" font-weight="normal" fill="#5d636b">middle of the bus</text>
+<path d="M932 420 L1010 420" fill="none" stroke="#7cb342" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M932 440 L1010 440" fill="none" stroke="#7cb342" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="975" y="415" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" font-weight="bold" fill="#7cb342">CTX</text>
 <text x="975" y="455" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" font-weight="bold" fill="#7cb342">CRX</text>
 <path d="M1160 420 L1290 420" fill="none" stroke="#1b5e20" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M1160 440 L1290 440" fill="none" stroke="#43a047" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M1262 420 L1262 600 L1290 600" fill="none" stroke="#1b5e20" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M1274 440 L1274 615 L1290 615" fill="none" stroke="#43a047" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1262" cy="420" r="3.6" fill="#1b5e20"/>
-<circle cx="1274" cy="440" r="3.6" fill="#43a047"/>
-<path d="M1185 420 L1185 423.0 L1181 425.0 L1189 428.0 L1181 431.0 L1189 434.0 L1185 437.0 L1185 440" fill="none" stroke="#333" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1192" y="434.0" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b"></text>
-<text x="1015" y="494" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b" font-style="italic">120 Ω at both ends of</text>
-<text x="1015" y="507" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b" font-style="italic">the bus (unverified)</text>
+<path d="M1110 477 L1110 600 L1290 600" fill="none" stroke="#1b5e20" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1125 477 L1125 615 L1290 615" fill="none" stroke="#43a047" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1244" y="413" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" font-weight="bold" fill="#1b5e20">CANH</text>
 <text x="1244" y="455" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" font-weight="bold" fill="#43a047">CANL</text>
+<text x="1104" y="545" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="end" font-weight="bold" fill="#1b5e20">CANH</text>
+<text x="1131" y="545" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" font-weight="bold" fill="#43a047">CANL</text>
+<text x="1015" y="640" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b" font-style="italic">bus ends = the two ODrives</text>
 <rect x="1290" y="380" width="180" height="120" rx="6" fill="#f5f6f8" stroke="#4a4f57" stroke-width="1.4"/>
 <text x="1380.0" y="398" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2126">ODrive S1 · left</text>
 <text x="1300" y="416" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b">J11: CANH · CANL · GND</text>
 <text x="1300" y="430" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b" font-style="italic">node ID: unverified</text>
 <text x="1300" y="444" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b">watchdog 0.5 s</text>
+<text x="1300" y="460" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" fill="#1b5e20">120 Ω switch: ON (bus end)</text>
 <text x="1300" y="480" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b">DC+ / DC−</text>
 <rect x="1290" y="580" width="180" height="120" rx="6" fill="#f5f6f8" stroke="#4a4f57" stroke-width="1.4"/>
 <text x="1380.0" y="598" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d2126">ODrive S1 · right</text>
 <text x="1300" y="616" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b">J11: CANH · CANL · GND</text>
 <text x="1300" y="630" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b" font-style="italic">node ID: unverified</text>
 <text x="1300" y="644" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b">watchdog 0.5 s</text>
+<text x="1300" y="660" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="bold" fill="#1b5e20">120 Ω switch: ON (bus end)</text>
 <text x="1300" y="680" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b">DC+ / DC−</text>
 <path d="M1210 392 L1290 392" fill="none" stroke="#c62828" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1210" cy="392" r="3.6" fill="#c62828"/>
@@ -257,6 +256,8 @@
 <circle cx="1210" cy="650" r="3.6" fill="#c62828"/>
 <path d="M1226 665 L1290 665" fill="none" stroke="#222222" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1226" cy="665" r="3.6" fill="#222222"/>
+<path d="M1283 420 L1283 423.0 L1279 425.0 L1287 428.0 L1279 431.0 L1287 434.0 L1283 437.0 L1283 440" fill="none" stroke="#333" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1290" y="434.0" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b"></text>
 <path d="M1283 600 L1283 600.5 L1279 602.5 L1287 605.5 L1279 608.5 L1287 611.5 L1283 614.5 L1283 615" fill="none" stroke="#333" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1290" y="611.5" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b"></text>
 <path d="M1340 500 L1340 515" fill="none" stroke="#757575" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -279,38 +280,39 @@
 <text x="1380.0" y="748" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" font-weight="normal" fill="#5d636b">belt 2.4:1 to both wheels</text>
 <text x="30" y="820" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#5d636b">Common ground: LiPo −, both buck inputs and outputs, both ODrive DC−, the PCB GND and the CAN reference are one ground. The Jetson's UPS is separate and meets robot ground only through the Teensy USB cable.</text>
 <text x="30" y="836" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#5d636b">E-stop: per the team's safety slide the button tells the Teensy to idle both ODrives (no Jetson involved). Nothing in the sources shows it breaking the 22 V supply.</text>
-<text x="30" y="870" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="bold" fill="#1d2126">LEGEND</text>
-<path d="M30 888 L64 888" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="72" y="892" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">22 V battery</text>
-<path d="M235 888 L269 888" fill="none" stroke="#ef6c00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="277" y="892" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">12 V</text>
-<path d="M440 888 L474 888" fill="none" stroke="#b58900" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="482" y="892" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">5 V</text>
-<path d="M645 888 L679 888" fill="none" stroke="#d81b60" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="687" y="892" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">3.3 V</text>
-<path d="M850 888 L884 888" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="892" y="892" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Ground</text>
-<path d="M1055 888 L1089 888" fill="none" stroke="#1b5e20" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1097" y="892" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">CAN high</text>
-<path d="M1260 888 L1294 888" fill="none" stroke="#43a047" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1302" y="892" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">CAN low</text>
-<path d="M30 910 L64 910" fill="none" stroke="#7cb342" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="72" y="914" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">CAN logic (CTX/CRX)</text>
-<path d="M235 910 L269 910" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="277" y="914" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">USB</text>
-<path d="M440 910 L474 910" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="482" y="914" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">I²C</text>
-<path d="M645 910 L679 910" fill="none" stroke="#00838f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="687" y="914" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">UART</text>
-<path d="M850 910 L884 910" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="892" y="914" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">GPIO / signal</text>
-<path d="M1055 910 L1089 910" fill="none" stroke="#757575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1097" y="914" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Motor phase</text>
-<path d="M1260 910 L1294 910" fill="none" stroke="#9e9e9e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1302" y="914" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Jetson DC (V unverified)</text>
-<path d="M30 932 L64 932" fill="none" stroke="#555" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
-<text x="72" y="936" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Unverified</text>
-<circle cx="252" cy="932" r="3.6" fill="#555"/>
-<text x="277" y="936" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Joined (dot)</text>
-<text x="30" y="966" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b">Sources: team deck (power, PCB, sensor and safety slides), PCB render + photo silkscreen, design write-up. Pin numbers are shown only where a source gives them.</text>
+<text x="30" y="852" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#5d636b">CAN termination: many small transceiver boards also carry their own 120 Ω resistor; with the board in the middle of the bus that one should be removed/unused, so the bus has exactly two terminations (~60 Ω across CANH–CANL with power off).</text>
+<text x="30" y="882" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="bold" fill="#1d2126">LEGEND</text>
+<path d="M30 900 L64 900" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="72" y="904" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">22 V battery</text>
+<path d="M235 900 L269 900" fill="none" stroke="#ef6c00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="277" y="904" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">12 V</text>
+<path d="M440 900 L474 900" fill="none" stroke="#b58900" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="482" y="904" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">5 V</text>
+<path d="M645 900 L679 900" fill="none" stroke="#d81b60" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="687" y="904" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">3.3 V</text>
+<path d="M850 900 L884 900" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="892" y="904" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Ground</text>
+<path d="M1055 900 L1089 900" fill="none" stroke="#1b5e20" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1097" y="904" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">CAN high</text>
+<path d="M1260 900 L1294 900" fill="none" stroke="#43a047" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1302" y="904" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">CAN low</text>
+<path d="M30 922 L64 922" fill="none" stroke="#7cb342" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="72" y="926" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">CAN logic (CTX/CRX)</text>
+<path d="M235 922 L269 922" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="277" y="926" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">USB</text>
+<path d="M440 922 L474 922" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="482" y="926" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">I²C</text>
+<path d="M645 922 L679 922" fill="none" stroke="#00838f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="687" y="926" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">UART</text>
+<path d="M850 922 L884 922" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="892" y="926" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">GPIO / signal</text>
+<path d="M1055 922 L1089 922" fill="none" stroke="#757575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1097" y="926" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Motor phase</text>
+<path d="M1260 922 L1294 922" fill="none" stroke="#9e9e9e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1302" y="926" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Jetson DC (V unverified)</text>
+<path d="M30 944 L64 944" fill="none" stroke="#555" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<text x="72" y="948" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Unverified</text>
+<circle cx="252" cy="944" r="3.6" fill="#555"/>
+<text x="277" y="948" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2126">Joined (dot)</text>
+<text x="30" y="978" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" font-weight="normal" fill="#5d636b">Sources: team deck (power, PCB, sensor and safety slides), PCB render + photo silkscreen, design write-up, builder notes on the CAN wiring. Pin numbers are shown only where a source gives them.</text>
 </svg>
