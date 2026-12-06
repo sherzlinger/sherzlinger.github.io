@@ -233,12 +233,12 @@
     $("pkS").textContent = "= " + pkBpm + " /min" + (Math.abs(pkBpm - D.hr) <= 6 ? " · the heart" : " · not the heart");
     $("snrV").innerHTML = r.snr.toFixed(1) + "<small>dB</small>";
     $("artV").innerHTML = R.removed == null ? "--" : Math.round(R.removed * 100) + "<small>%</small>";
-    $("artS").textContent = !ui.acc ? "canceller off" : R.removed == null ? "no motion in this scenario" : "of the true artifact's power, all 30 s";
+    $("artS").textContent = !ui.acc ? "canceller off" : R.removed == null ? "no motion in this scenario" : "of the motion noise, over all 30 s";
     var any = D.bursts.length > 0, mid = r.hr != null && err > 3;
     $("tip").textContent = !any ? "No movement here, so all three stages agree. Pick Arm swing or Running burst to see why the canceller exists."
       : !ui.acc && mid ? "Heart rate is off by " + err + " bpm: the arm swing sits inside the pass band, so the band-pass and the smoother let it through. Switch on the accel canceller."
       : !ui.acc ? "Canceller is off. Drag the view onto a shaded motion stretch and compare the spectral peak with the dashed true heart rate."
-      : ui.qw > -2.5 ? "Q_w is high: the taps adapt so fast they start chasing the pulse itself. Watch the artifact estimate pick up heartbeats."
+      : ui.qw > -2.5 ? "Q_w is high: the taps adapt so fast they start chasing the pulse itself. Watch the motion-noise estimate pick up heartbeats."
       : ui.beta > 0 ? "Motion R gain is on: the smoother distrusts samples while the arm moves, so it also flattens real beats there. Compare the beat count with β at 0."
       : "The orange trace is what the canceller predicts from the accelerometer alone. It is subtracted before the smoother, so the beats survive the movement.";
   }

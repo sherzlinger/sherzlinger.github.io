@@ -126,7 +126,7 @@
 
       <div class="box" id="accBox">
         <div class="stage-head"><span class="num-badge">2</span><h3>Accel canceller</h3><input type="checkbox" class="toggle" id="accOn" checked aria-label="Accelerometer canceller on"></div>
-        <p>A Kalman filter learns how arm movement (seen by the accelerometer) leaks into the PPG, predicts the artifact and subtracts it.</p>
+        <p>A Kalman filter learns how arm movement (seen by the accelerometer) leaks into the PPG, predicts the motion noise and subtracts it.</p>
         <label class="ctl"><span class="row-l">TAPS L<output id="tapsV"></output></span><input type="range" id="taps" min="1" max="8" step="1" value="4"></label>
         <label class="ctl"><span class="row-l">ADAPT RATE Q_w<output id="qwV"></output></span><input type="range" id="qw" min="-7" max="-1" step="0.1" value="-5"></label>
         <label class="ctl"><span class="row-l">MOTION R GAIN &beta;<output id="betaV"></output></span><input type="range" id="beta" min="0" max="20" step="0.5" value="0"></label>
@@ -147,7 +147,7 @@
         <div class="stat"><div class="k">Heart rate</div><div class="v" id="hrV">--</div><div class="s" id="hrS"></div></div>
         <div class="stat"><div class="k">Spectral peak</div><div class="v" id="pkV">--</div><div class="s" id="pkS"></div></div>
         <div class="stat"><div class="k">SNR</div><div class="v" id="snrV">--</div><div class="s">peak &plusmn;0.15&nbsp;Hz vs the rest</div></div>
-        <div class="stat"><div class="k">Artifact removed</div><div class="v" id="artV">--</div><div class="s" id="artS"></div></div>
+        <div class="stat"><div class="k">Motion noise removed</div><div class="v" id="artV">--</div><div class="s" id="artS"></div></div>
       </div>
 
       <div class="box plotbox">
@@ -155,7 +155,7 @@
           <div class="legend">
             <label><input type="checkbox" id="tRaw" checked><span class="sw" style="background:var(--tr-raw)"></span>Raw</label>
             <label><input type="checkbox" id="tAcc" checked><span class="sw" style="background:var(--tr-acc)"></span>Accel &plusmn;0.5 g</label>
-            <label><input type="checkbox" id="tArt" checked><span class="sw" style="background:var(--tr-art)"></span>Artifact est.</label>
+            <label><input type="checkbox" id="tArt" checked><span class="sw" style="background:var(--tr-art)"></span>Motion noise est.</label>
             <label><input type="checkbox" id="tFilt" checked><span class="sw" style="background:var(--tr-filt);height:4px"></span>Filtered</label>
             <label><input type="checkbox" id="tBeat" checked><span class="sw" style="background:var(--tr-beat);width:8px;height:8px;border-radius:50%"></span>Beats</label>
             <span style="display:inline-flex;align-items:center;gap:6px"><span class="bk"></span>Motion</span>
@@ -167,7 +167,7 @@
         </div>
         <canvas class="cv" id="cv" aria-label="Signal plot"></canvas>
         <div class="pan" id="panRow"><input type="range" id="pan" min="0" max="20" step="0.1" value="0" aria-label="Move the 10 second view"></div>
-        <p class="cap">Raw is scaled to the view; accel is on a fixed &plusmn;0.5&nbsp;g scale (gravity removed). The artifact estimate is drawn on the scale of the band-passed signal it is subtracted from. Heart rate, peak and SNR are for the visible span; artifact removed is for the whole 30&nbsp;s.</p>
+        <p class="cap">Raw is scaled to the view; accel is on a fixed &plusmn;0.5&nbsp;g scale (gravity removed). The motion-noise estimate is drawn on the scale of the band-passed signal it is subtracted from. Heart rate, peak and SNR are for the visible span; artifact removed is for the whole 30&nbsp;s.</p>
         <canvas class="cv spec" id="spc" aria-label="Spectrum of the filtered signal"></canvas>
         <p class="cap">Spectrum of the filtered signal in view, 0&ndash;4&nbsp;Hz. The dashed line is the true heart rate.</p>
       </div>
@@ -178,8 +178,8 @@
 
 <div class="wrap"><div class="article explain">
   <h2>Why motion is the hard part</h2>
-  <p>A wrist PPG sensor shines light into the skin and measures how much comes back. Each heartbeat swells the capillaries and dips the reflected light, so the signal has a pulse in it, riding on drift from breathing and contact pressure. When the arm moves, the sensor shifts on the skin and blood sloshes in the tissue. That <strong>motion artifact</strong> is often larger than the pulse, and an arm swinging at a walking or running cadence lands right inside the heart-rate band. A band-pass filter cannot remove it, and a smoother cannot tell it from a heartbeat. Try <em>Arm swing</em> with the canceller off: the heart rate locks onto the arm, not the heart.</p>
-  <p>The accelerometer sees the movement but not the pulse. If the artifact is (roughly) a filtered copy of the movement, a filter can learn that relationship on the fly and subtract its prediction.</p>
+  <p>A wrist PPG sensor shines light into the skin and measures how much comes back. Each heartbeat swells the capillaries and dips the reflected light, so the signal has a pulse in it, riding on drift from breathing and contact pressure. When the arm moves, the sensor shifts on the skin and blood sloshes in the tissue. That <strong>motion noise</strong> (engineers call it a <em>motion artifact</em>: the part of the signal caused by movement, not by the heart) is often larger than the pulse, and an arm swinging at a walking or running cadence lands right inside the heart-rate band. A band-pass filter cannot remove it, and a smoother cannot tell it from a heartbeat. Try <em>Arm swing</em> with the canceller off: the heart rate locks onto the arm, not the heart.</p>
+  <p>The accelerometer feels the arm move but not the heartbeat. If the motion noise follows the movement in a predictable way, a filter can learn that pattern while it runs, predict the noise, and subtract it.</p>
 
   <h2>The chain, stage by stage</h2>
   <h3>1. Band-pass</h3>
@@ -214,9 +214,9 @@
 
   <h2>What this demo is and isn&rsquo;t</h2>
   <ul class="detail-list">
-    <li>The signal is synthetic: a pulse with a dicrotic bump, breathing drift, white noise, and arm movement that reaches the PPG through a short filter the canceller is not told. A small part of the motion noise is deliberately invisible to the accelerometer, so a perfect cancel is impossible.</li>
-    <li>Because the true artifact is known, &ldquo;artifact removed&rdquo; here is exact: the share of the true (band-passed) artifact&rsquo;s power that the canceller&rsquo;s estimate accounts for. On real data it can only be estimated.</li>
-    <li>Real motion is less linear than this model: a strap that slips, pressure changes and tendon movement do not show up cleanly in an accelerometer. The canceller helps when the artifact is mostly a filtered copy of the movement.</li>
+    <li><strong>The signal is made up, not recorded.</strong> It has a heartbeat (with the small second bump real pulses have), slow drift from breathing, random noise, and arm movement mixed in through a filter the canceller is not told about. A little of the motion noise is hidden from the accelerometer on purpose, so the canceller can never remove all of it.</li>
+    <li><strong>The score is exact here, and only here.</strong> Because I made the signal, I know exactly which part is motion noise, so &ldquo;Motion noise removed&rdquo; is the real percentage the canceller found and subtracted. On a real wrist nobody knows that number; it can only be estimated.</li>
+    <li><strong>Real wrists are messier.</strong> A strap that slips, pressure on the sensor and moving tendons change the signal in ways the accelerometer does not feel. The canceller works best when the motion noise closely follows the arm movement.</li>
   </ul>
   <div class="stack">
     <span class="chip">Kalman filtering</span><span class="chip">Adaptive filtering</span><span class="chip">Biquad IIR</span><span class="chip">DFT</span><span class="chip">JavaScript</span><span class="chip">Canvas</span>
