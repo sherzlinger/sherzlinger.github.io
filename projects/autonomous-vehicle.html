@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous Vehicle — Sovin D Herzlinger</title>
+<meta name="description" content="A four-wheel skid-steer autonomous ground vehicle built by a student team: Teensy low-level control, two ODrive S1 drives, a Jetson running ROS 2, and simulation of the competition course. I was team lead.">
+<link rel="stylesheet" href="../assets/style.css?v=8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <span class="nav-name">Sovin D Herzlinger</span>
+    <a class="nav-link" href="../index.html#work">Work</a>
+    <a class="nav-link" href="../index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<div class="wrap article">
+  <a class="back" href="../index.html#av">&larr; Back</a>
+
+  <p class="eyebrow">Autonomous Vehicles Course &mdash; Team Project</p>
+  <h1>Autonomous Vehicle</h1>
+  <p class="tagline" style="max-width:54ch">A four-wheel skid-steer ground robot for a university autonomous-vehicle competition. A Teensy runs the low-level loop, a Jetson runs perception and planning, and two ODrive S1s drive the wheels. Built by a five-person team; I was team lead.</p>
+
+  <section class="overview" style="padding:0;border:0">
+  <h2>Overview</h2>
+  <div class="detail-top"><div class="build-media"><figure class="sim"><video src="../assets/img/av-robot.mp4" poster="../assets/img/av-robot-poster.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Walk-around of the robot: a blue chassis on four large off-road tyres, with the Jetson, wiring and sensors on top"></video><figcaption>Walk-around</figcaption></figure><div class="build-photos"><a href="../assets/img/av-robot.jpg?v=2" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot.jpg?v=2" alt="The finished robot: blue 4WD chassis on off-road tyres, the OAK-D-W camera in its printed guard, the team PCB on the top plate, the sensor bar and LiDAR at the front" loading="lazy"><figcaption>The finished robot</figcaption></figure></a><a href="../assets/img/av-robot-front.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot-front.jpg" alt="Side view of the finished robot: camera guard on its post, the team PCB and wiring on the top plate, blue side walls and off-road tyres" loading="lazy"><figcaption>Side view</figcaption></figure></a><a href="../assets/img/av-robot-outdoor.jpg" target="_blank" rel="noopener"><figure><img src="../assets/img/av-robot-outdoor.jpg" alt="The robot outdoors on grass, seen from the front with the camera guard and sensor bar" loading="lazy"><figcaption>Outdoors on the grass</figcaption></figure></a></div></div></div>
+  <p><strong>D.E.N.S.S.</strong> is our team's 4WD skid-steer ground vehicle for the ETE&nbsp;4851 Autonomous Vehicles course at Cal Poly Pomona. It competes in four events: tug of war, a hill speed race, search and destroy (hunter and evader), and a trading-post course where it docks at four marked posts. Everything runs on board, and it can plan with no internet.</p>
+
+  <h3>What I did</h3>
+  <ul class="detail-list">
+    <li><strong>Team lead</strong> for the five-person team (mechanical, software, electrical and sensor leads), and owner of systems, simulation and sensor acquisition.</li>
+    <li>Wrote the first drive software: <strong>tank-drive control of the two ODrive S1s</strong>, a phone control panel, and bench tests (speed and acceleration sweeps, coast-down, drive straight, square) that log CSV data for the reports.</li>
+    <li>Built <strong>shared-timestamp sensor logging</strong>: every reading lands on one robot clock, so sensor fusion can be developed by replaying logs.</li>
+    <li>Modelled the <strong>competition course in CoppeliaSim</strong> and designed the <strong>ArUco docking tags</strong> for the four trading posts.</li>
+    <li>Presented the system overview and the sensor sections: the sensor suite, the four-sonars-on-one-pin circuit, and the LiDAR and TF-Luna ranging.</li>
+  </ul>
+  <div class="stack">
+    <span class="chip">Teensy 4.1</span><span class="chip">ODrive S1</span><span class="chip">Jetson Orin Nano</span>
+    <span class="chip">ROS 2 Jazzy</span><span class="chip">CoppeliaSim</span><span class="chip">OAK-D-W</span><span class="chip">Python</span>
+  </div>
+  </section>
+
+  <h2>Components</h2>
+  <table class="kv">
+    <tr><td>Main computer</td><td class="num">NVIDIA Jetson Orin Nano Super 8&nbsp;GB (Ubuntu 24.04, JetPack 7, ROS 2 Jazzy)</td></tr>
+    <tr><td>Real-time controller</td><td class="num">Teensy 4.1 on a custom team PCB (sonar circuit, e-stop, buzzer, I&sup2;C/UART/CAN headers, own watchdog)</td></tr>
+    <tr><td>Motors</td><td class="num">2 &times; C6374 brushless motors, 170&nbsp;kV, one per side</td></tr>
+    <tr><td>Motor drivers</td><td class="num">2 &times; ODrive S1, commanded over CAN from the Teensy; their encoders give wheel speed</td></tr>
+    <tr><td>Drivetrain</td><td class="num">15T&rarr;36T belt reduction (2.4&nbsp;:&nbsp;1), a second 1&nbsp;:&nbsp;1 belt links front and rear axles; hex axles in ball bearings</td></tr>
+    <tr><td>Wheels</td><td class="num">4 &times; 120&nbsp;mm tyres on 1.9&nbsp;in beadlock wheels, all four driven</td></tr>
+    <tr><td>Depth camera</td><td class="num">Luxonis OAK-D-W: stereo depth, 12&nbsp;MP colour, on-camera AI, built-in IMU</td></tr>
+    <tr><td>LiDAR</td><td class="num">LDROBOT D500 (LD19): 360&deg;, 10&nbsp;Hz, 12&nbsp;m, scanning 11&nbsp;cm above the ground</td></tr>
+    <tr><td>Rangefinders</td><td class="num">2 &times; TF-Luna lasers (0.2&ndash;8&nbsp;m) and 4 &times; HC-SR04 sonars (front, sides, rear)</td></tr>
+    <tr><td>Heading</td><td class="num">BNO055 IMU and an MMC5603 compass on a 17&nbsp;in carbon mast, clear of the motors</td></tr>
+    <tr><td>Power</td><td class="num">6S LiPo (22.2&nbsp;V), LM2596 buck converters for 5&nbsp;V and 12&nbsp;V, Waveshare UPS for the Jetson; ~15&nbsp;min per pack</td></tr>
+    <tr><td>Safety</td><td class="num">Physical e-stop wired straight to the Teensy</td></tr>
+  </table>
+
+  <h2>Mechanical design</h2>
+  <p>Designed by our mechanical lead as one CAD model, then built from two plates, four side walls and 3D-printed mounts. Every sensor has a printed home held by at least two screws, so it points the same way after every rebuild.</p>
+  <div class="photo-grid"><a href="../assets/img/av-cad-robot.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3;object-fit:contain;background:#000" src="../assets/img/av-cad-robot.jpg" alt="CAD model of the whole robot: grey chassis and drivetrain, orange printed mounts, blue sensors and electronics, with the compass mast on top" loading="lazy"><figcaption>The whole robot in one CAD model</figcaption></figure></a><a href="../assets/img/av-cad-drivetrain.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3;object-fit:contain;background:#000" src="../assets/img/av-cad-drivetrain.jpg" alt="CAD of one side of the drivetrain: a brushless motor in a printed clamp, belt pulleys and two hex axles in bearings" loading="lazy"><figcaption>One motor per side drives both wheels by belt</figcaption></figure></a><a href="../assets/img/av-cad-exploded.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3;object-fit:contain;background:#000" src="../assets/img/av-cad-exploded.jpg" alt="Exploded CAD view, bottom to top: base plate, side walls with drivetrain, top plate, electronics, sensor bars and compass mast" loading="lazy"><figcaption>Exploded: base plate up to the compass mast</figcaption></figure></a><a href="../assets/img/av-cad-front.jpg" target="_blank" rel="noopener"><figure><img style="aspect-ratio:4/3;object-fit:contain;background:#000" src="../assets/img/av-cad-front.jpg" alt="Front CAD view showing the camera guard, front sensor bar, LiDAR bracket and compass mast" loading="lazy"><figcaption>Front: camera guard, sensor bar, LiDAR</figcaption></figure></a></div>
+  <table class="kv">
+    <tr><td>Size and weight</td><td class="num">11.8&nbsp;in long, 11.7&nbsp;in wide, under 12&nbsp;in tall to the camera; <strong>13.8&nbsp;lb</strong> measured</td></tr>
+    <tr><td>Steering</td><td class="num">Skid steer: no steering parts to bend or break; one side runs faster to turn</td></tr>
+    <tr><td>Structure</td><td class="num">7&nbsp;mm base plate with built-in skids and tow hitch, four side walls carrying axles, bearings and motors, a top deck for every board</td></tr>
+    <tr><td>Tug of war</td><td class="num">Tow point is a bearing in the base plate, 37&nbsp;mm up and below the axles, so the rope pulls the robot onto its wheels</td></tr>
+    <tr><td>Rough ground</td><td class="num">Skids cover the belt pulleys; 23&nbsp;mm clearance under the skids, 33&nbsp;mm under the plate</td></tr>
+    <tr><td>Stability</td><td class="num">Tips sideways at <strong>48&deg;</strong> (tilt test): centre of gravity 0.116&nbsp;m up on a 167&nbsp;mm wheelbase</td></tr>
+    <tr><td>Grip</td><td class="num">The motors make more torque than the tyres can hold, so pulling is limited by grip, not power</td></tr>
+  </table>
+
+  <h2>How it works</h2>
+  <p>The pipeline is <strong>sense, perceive, decide, plan, guard, act</strong>. Three YOLO detectors (one off the shelf, two trained by the team on synthetic renders) spot people, other robots and the course blocks, and Kalman filters track pose and moving objects. A language-model planner, Claude online or a local Qwen2.5-3B offline, <strong>only picks from a menu of 34 vetted skills</strong>. It never drives. A* plans the route, DWA steers along it, and a safety supervisor is the only path to the wheels.</p>
+  <p>I set the split I also used on my gimbal projects: the <strong>Teensy runs the real-time loop</strong>, and the Jetson sends setpoints and reads state. If commands stop, the Teensy stops the wheels within 0.25&nbsp;s. Five layers sit between a bad command and a moving wheel: the e-stop, Teensy firmware, the ODrive watchdog, the base driver and the safety supervisor.</p>
+
+  <h2>Simulation</h2>
+  <p>The team tested in CoppeliaSim on a model of our real campus meadow, built from USGS 1&nbsp;m elevation data and OpenStreetMap paths. Every competition event was simulated: hill race, tug of war, hunter, evader and trading post.</p>
+
+  <h2>Results</h2>
+  <table class="kv">
+    <tr><td>5-lap square (real robot)</td><td class="num">Heading error 150&deg; &rarr; <strong>4&deg;</strong>; back to <strong>1.1&nbsp;cm</strong> from the start</td></tr>
+    <tr><td>1&nbsp;m straight (real robot)</td><td class="num">Sideways drift 3.5&nbsp;cm &rarr; <strong>0.7&nbsp;cm</strong></td></tr>
+    <tr><td>Gyro vs. LiDAR, 5 turns</td><td class="num">3.2% apart &rarr; <strong>0.25%</strong></td></tr>
+    <tr><td>Trading post (sim)</td><td class="num"><strong>4 of 4</strong> posts docked; 0 collisions on a 3-block route</td></tr>
+    <tr><td>Hill race (sim)</td><td class="num">76&nbsp;m course, worst case 10&nbsp;cm off the lane</td></tr>
+    <tr><td>Robot detector</td><td class="num">mAP50 <strong>0.92</strong> on robots it never trained on</td></tr>
+  </table>
+  <p>Drift was the main lesson. Ending every corner on a fixed gyro heading stopped one corner's error from carrying into the next; the measurements come from the LiDAR, not the robot's own estimate.</p>
+
+  <h2>What's next</h2>
+  <ul>
+    <li>Reduce odometry error: the robot's own position estimate is still about 4&nbsp;cm off the LiDAR.</li>
+    <li>Fix the left drive starting late after reversing.</li>
+    <li>Add Raspberry Pis on the robot's own network for extra detectors (not built yet).</li>
+  </ul>
+
+  <p style="margin-top:40px"><a href="../index.html#av">&larr; Back</a></p>
+</div>
+
+<footer class="wrap">
+  <span>&copy; 2026 Sovin D Herzlinger</span>
+  <span>Hand-built. No frameworks, no trackers.</span>
+</footer>
+
+</body>
+</html>

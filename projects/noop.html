@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOOP — Sovin Herzlinger</title>
+<meta name="description" content="My fork of NOOP, an open-source iOS app that reads a WHOOP strap directly over Bluetooth. I redesigned it and added battery-aware sync, PPG signal processing and sync to my own home server.">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <span class="nav-name">Sovin Herzlinger</span>
+    <a class="nav-link" href="../index.html#noop">Home</a>
+    <a class="nav-link" href="../index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<div class="wrap article">
+  <a class="back" href="../index.html#noop">&larr; Back</a>
+
+  <p class="eyebrow">Personal project &middot; open-source fork &middot; iOS app</p>
+  <h1>NOOP</h1>
+  <p><span class="tag live" style="margin-left:0">In development</span></p>
+  <div class="detail-top"><div class="gallery"><figure><img src="../assets/img/noop-home.jpg?v=1" alt="Design mockup of the NOOP home screen with sleep, recovery and strain dials, using sample values" loading="lazy"><figcaption>Home</figcaption></figure><figure><img src="../assets/img/noop-health.jpg?v=1" alt="Design mockup of the NOOP health screen with recovery, HRV, resting heart rate and a 7-day recovery chart, using sample values" loading="lazy"><figcaption>Health</figcaption></figure><figure><img src="../assets/img/noop-sleep.jpg?v=1" alt="Design mockup of the NOOP sleep tab with a sleep-stage hypnogram, using sample values" loading="lazy"><figcaption>Sleep</figcaption></figure><figure><img src="../assets/img/noop-live.jpg?v=1" alt="Design mockup of the NOOP live screen with heart rate, pulse wave and heart-rate zones, using sample values" loading="lazy"><figcaption>Live</figcaption></figure><figure><img src="../assets/img/noop-ppg.jpg?v=1" alt="Design mockup of the NOOP PPG Lab with raw and filtered pulse, detected beats and a shaded motion burst, using synthetic data" loading="lazy"><figcaption>PPG Lab</figcaption></figure></div></div>
+  <p class="cap" style="font-size:13px;color:var(--text-mute)">Design mockups with made-up sample values. I don&rsquo;t publish screenshots of my own data.</p>
+  <p>My fork of <a href="https://github.com/ryanbr/noop">NOOP</a>, an open-source app by the NOOP project that reads a WHOOP strap directly over Bluetooth and keeps the data on the device, with no vendor cloud. I didn&rsquo;t build NOOP itself: the Bluetooth protocol work, data storage, scoring and most of the app come from the open-source project. I&rsquo;m building on top of it: a redesign, battery and sync changes, signal processing, and a link to my own home server.</p>
+
+  <h2>Why</h2>
+  <p>My body data is some of the most personal data I produce, and I want to own it: stored on hardware I control, never sold, local-first. NOOP already does the hard part of keeping it off the vendor&rsquo;s servers, so I forked it rather than starting from scratch, and I&rsquo;m extending it for how I use it.</p>
+
+  <h2>Trends: every graph on one page</h2>
+  <p>One scrolling page with a small chart for every metric over 7 days, 30 days or 6 months: recovery, HRV, resting heart rate, breathing rate, blood oxygen, skin temperature, sleep, strain and stress. Each card shows today&rsquo;s value, the average line and the range.</p>
+  <figure style="margin:20px 0 28px;text-align:center"><img src="../assets/img/noop-trends.jpg?v=1" alt="Design mockup of the NOOP Trends page: a grid of small 30-day charts for recovery, sleep, strain and stress metrics, using sample values" loading="lazy" style="width:100%;max-width:390px;height:auto;border-radius:16px;border:1px solid var(--line)"><figcaption style="font-size:13px;color:var(--text-mute);margin-top:8px">Trends (sample values)</figcaption></figure>
+
+  <h2>From the open-source project</h2>
+  <ul class="detail-list">
+    <li>The direct Bluetooth connection to the strap (CoreBluetooth) and its reverse-engineered protocol.</li>
+    <li>On-device storage, the recovery, sleep and strain scoring, live heart rate, workouts and the whole-day heart-rate chart.</li>
+  </ul>
+
+  <h2>What I&rsquo;m adding</h2>
+  <ul class="detail-list">
+    <li><strong>&ldquo;Steel&rdquo; redesign.</strong> A new visual language (steel blue on dark) across the home, sleep, health and live screens, plus an Oura-style sleep-stage chart and fixes to sleep consistency and hand-corrected sleep onset.</li>
+    <li><strong>Battery-aware sync.</strong> The strap is only offloaded on the charger at night above 75%, or when I tap sync manually. Overnight raw capture only runs on the charger.</li>
+    <li><strong>PPG Lab.</strong> A screen that shows the strap&rsquo;s raw optical pulse signal with band-pass and Kalman filtering, accelerometer-based motion cancellation and auto-tuning. The <a href="ppg-kalman.html">interactive demo</a> shows the same idea on synthetic data in your browser.</li>
+    <li><strong>Home-server sync.</strong> Data goes to my Raspberry Pi (Life OS) over my private Tailscale network. A Python pipeline there post-processes the overnight PPG, removes motion with the accelerometer, and detects breathing rate.</li>
+  </ul>
+
+  <div class="stack">
+    <span class="chip">Swift</span><span class="chip">SwiftUI</span><span class="chip">Swift Charts</span><span class="chip">CoreBluetooth</span>
+    <span class="chip">BackgroundTasks</span><span class="chip">Live Activities</span><span class="chip">WidgetKit</span>
+    <span class="chip">XcodeGen</span><span class="chip">Swift packages</span><span class="chip">Python</span><span class="chip">Raspberry Pi</span>
+  </div>
+
+  <p style="margin-top:40px"><a href="../index.html#noop">&larr; Back</a></p>
+</div>
+
+<footer class="wrap">
+  <span>&copy; 2026 Sovin Herzlinger</span>
+  <span>Hand-built. No frameworks, no trackers.</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion-Robust PPG — Sovin Herzlinger</title>
+<meta name="description" content="An interactive demo: band-pass, a scalar Kalman filter and an accelerometer-aided Kalman artifact canceller recovering heart rate from a synthetic wrist PPG signal while the arm moves.">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1014'/><text y='23' x='16' text-anchor='middle' font-size='19' font-family='monospace' fill='%23ff8c42'>S</text></svg>">
+<style>
+  /* page-only additions; everything else comes from assets/style.css */
+  :root { --tr-raw: #5d6678; --tr-filt: var(--ok); --tr-acc: #6ea8fe; --tr-art: var(--accent); --tr-beat: #ff5c7a; --tr-motion: rgba(255,140,66,.10); }
+  .demo-head { padding: 64px 0 8px; max-width: 760px; }
+  .demo-head h1 { font-size: clamp(30px,4.6vw,44px); margin-bottom: 12px; }
+  .demo-head p { color: var(--text-dim); }
+  .demo { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; margin: 24px 0 8px; }
+  .panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .box { background: var(--bg-raise); border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 16px; min-width: 0; }
+  .box h3 { margin: 0; font-size: 12px; font-family: var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-mute); font-weight: 600; }
+  .box p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--text-dim); }
+  .stage-head { display: flex; align-items: center; gap: 10px; }
+  .stage-head h3 { flex: 1; color: var(--text); }
+  .num-badge { font-family: var(--mono); font-size: 11px; color: var(--accent); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 1px 6px; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .presets button, .zoom button {
+    font: 600 13px/1.2 var(--sans); color: var(--text-dim); background: var(--bg-sunk); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 10px 8px; cursor: pointer; min-height: 40px; }
+  .presets button[aria-pressed="true"], .zoom button[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .opt-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opt-row button { font: inherit; font-family: var(--mono); font-size: 12.5px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+  .opt-row button:first-child { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .opt-row button:disabled { opacity: .5; cursor: default; }
+  p.warn { margin: 6px 0 0; font-size: 12px; color: var(--tr-art); }
+  .ctl { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; font-size: 12.5px; color: var(--text-mute); font-family: var(--mono); }
+  .ctl .row-l { display: flex; justify-content: space-between; gap: 8px; }
+  .ctl output { color: var(--text); }
+  .ctl input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--accent); min-height: 24px; }
+  .toggle { position: relative; width: 44px; height: 26px; flex: none; appearance: none; -webkit-appearance: none; margin: 0;
+            border-radius: 13px; background: var(--line); cursor: pointer; transition: background .15s; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); transition: left .15s; }
+  .toggle:checked { background: var(--accent); }
+  .toggle:checked::after { left: 21px; }
+  .box.off .ctl { opacity: .45; }
+  .readout { font-family: var(--mono); font-size: 12.5px; color: var(--text-dim); margin-top: 8px; }
+  .readout b { color: var(--text); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .stat { background: var(--bg-raise); border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 12px 14px; min-width: 0; }
+  .stat .k { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-mute); }
+  .stat .v { font-family: var(--mono); font-size: 26px; font-weight: 600; color: var(--text); line-height: 1.2; margin-top: 4px; }
+  .stat .v small { font-size: 13px; color: var(--text-mute); margin-left: 3px; font-weight: 500; }
+  .stat .s { font-size: 12px; color: var(--text-mute); line-height: 1.35; margin-top: 2px; }
+  .good { color: var(--ok) !important; } .bad { color: var(--accent) !important; }
+  .plotbox { margin-top: 12px; }
+  .plot-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); }
+  .legend label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 28px; }
+  .legend input { accent-color: var(--accent); margin: 0; }
+  .legend .sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .legend .bk { width: 12px; height: 10px; border-radius: 2px; display: inline-block; background: var(--tr-motion); border: 1px solid rgba(255,140,66,.35); }
+  .zoom { display: flex; gap: 6px; }
+  .zoom button { padding: 6px 10px; min-height: 34px; }
+  .cv { display: block; width: 100%; height: 300px; margin-top: 10px; touch-action: pan-y; }
+  .cv.spec { height: 120px; }
+  .pan { margin-top: 6px; }
+  .pan input { width: 100%; accent-color: var(--accent); }
+  .cap { font-size: 12.5px; color: var(--text-mute); margin: 8px 0 0; line-height: 1.45; }
+  .tip { border-left: 2px solid var(--accent); background: var(--bg-raise); padding: 12px 16px; margin-top: 12px;
+         font-size: 14.5px; color: var(--text-dim); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .eq { font-family: var(--mono); }
+  .article.explain { padding-top: 32px; }
+  @media (max-width: 1000px) { .demo { grid-template-columns: 1fr; } .panel { order: 2; } }
+  @media (max-width: 720px) { .stats { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) {
+    :root { --gut: 16px; }
+    .demo-head { padding-top: 40px; }
+    .cv { height: 240px; }
+    .stat .v { font-size: 22px; }
+    pre.code { font-size: 11.5px; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <span class="nav-name">Sovin Herzlinger</span>
+    <a class="nav-link" href="../index.html#work">Work</a>
+    <a class="nav-link" href="../index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="demo-head">
+    <a class="back" href="../index.html#ppg">&larr; Back</a>
+    <p class="eyebrow">Signal processing &mdash; Interactive demo</p>
+    <h1>Motion-Robust PPG</h1>
+    <p class="tagline" style="max-width:54ch">Recovering heart rate from a wrist optical sensor while the arm is moving, with a band-pass, a Kalman smoother and an accelerometer-aided Kalman artifact canceller.</p>
+    <p>Everything below runs in your browser on <strong>a synthetic wrist PPG signal modelled on a 52&nbsp;Hz optical sensor</strong>, plus a matching synthetic accelerometer. Nothing is loaded or sent anywhere. Pick a scenario, then switch stages on and off and watch the heart-rate readout.</p>
+  </div>
+
+  <div class="demo">
+    <div class="panel">
+      <div class="box">
+        <h3>Scenario</h3>
+        <div class="presets" role="group" aria-label="Scenario">
+          <button type="button" data-p="rest">Resting</button>
+          <button type="button" data-p="walk">Walking</button>
+          <button type="button" data-p="run">Running burst</button>
+          <button type="button" data-p="arm">Arm swing</button>
+        </div>
+        <p id="pNote"></p>
+      </div>
+
+      <div class="box">
+        <div class="opt-row"><button type="button" id="optGo">Optimize filters</button><button type="button" id="optCancel" style="display:none">Cancel</button><button type="button" id="optUndo" style="display:none">Undo</button></div>
+        <p class="readout" id="optNote" aria-live="polite"></p>
+      </div>
+
+      <div class="box" id="bpBox">
+        <div class="stage-head"><span class="num-badge">1</span><h3>Band-pass</h3><input type="checkbox" class="toggle" id="bpOn" checked aria-label="Band-pass filter on"></div>
+        <p>Two biquads, high-pass then low-pass, run causally like a live stream. Removes breathing drift and fast noise; anything inside the heart-rate band passes.</p>
+        <label class="ctl"><span class="row-l">HIGH-PASS<output id="hpV"></output></span><input type="range" id="hp" min="0.1" max="2" step="0.05" value="0.5"></label>
+        <p class="warn" id="hpWarn" style="display:none">Above ~0.9 Hz the high-pass starts cutting the heartbeat itself (60 bpm = 1 Hz).</p>
+        <label class="ctl"><span class="row-l">LOW-PASS<output id="lpV"></output></span><input type="range" id="lp" min="1" max="10" step="0.1" value="4"></label>
+      </div>
+
+      <div class="box" id="accBox">
+        <div class="stage-head"><span class="num-badge">2</span><h3>Accel canceller</h3><input type="checkbox" class="toggle" id="accOn" checked aria-label="Accelerometer canceller on"></div>
+        <p>A Kalman filter learns how arm movement (seen by the accelerometer) leaks into the PPG, predicts the artifact and subtracts it.</p>
+        <label class="ctl"><span class="row-l">TAPS L<output id="tapsV"></output></span><input type="range" id="taps" min="1" max="8" step="1" value="4"></label>
+        <label class="ctl"><span class="row-l">ADAPT RATE Q_w<output id="qwV"></output></span><input type="range" id="qw" min="-7" max="-1" step="0.1" value="-5"></label>
+        <label class="ctl"><span class="row-l">MOTION R GAIN &beta;<output id="betaV"></output></span><input type="range" id="beta" min="0" max="20" step="0.5" value="0"></label>
+        <p class="readout" id="wV"></p>
+      </div>
+
+      <div class="box" id="kfBox">
+        <div class="stage-head"><span class="num-badge">3</span><h3>Kalman smoother</h3><input type="checkbox" class="toggle" id="kfOn" checked aria-label="Kalman smoother on"></div>
+        <p>A one-state random-walk Kalman filter. Q says how fast the signal may change, R how noisy each sample is; their ratio sets the gain K.</p>
+        <label class="ctl"><span class="row-l">PROCESS NOISE Q<output id="qV"></output></span><input type="range" id="q" min="-4" max="0" step="0.1" value="-2.5"></label>
+        <label class="ctl"><span class="row-l">MEASUREMENT NOISE R<output id="rV"></output></span><input type="range" id="r" min="-3" max="1" step="0.1" value="-0.5"></label>
+        <p class="readout" id="kV"></p>
+      </div>
+    </div>
+
+    <div style="min-width:0">
+      <div class="stats">
+        <div class="stat"><div class="k">Heart rate</div><div class="v" id="hrV">--</div><div class="s" id="hrS"></div></div>
+        <div class="stat"><div class="k">Spectral peak</div><div class="v" id="pkV">--</div><div class="s" id="pkS"></div></div>
+        <div class="stat"><div class="k">SNR</div><div class="v" id="snrV">--</div><div class="s">peak &plusmn;0.15&nbsp;Hz vs the rest</div></div>
+        <div class="stat"><div class="k">Artifact removed</div><div class="v" id="artV">--</div><div class="s" id="artS"></div></div>
+      </div>
+
+      <div class="box plotbox">
+        <div class="plot-top">
+          <div class="legend">
+            <label><input type="checkbox" id="tRaw" checked><span class="sw" style="background:var(--tr-raw)"></span>Raw</label>
+            <label><input type="checkbox" id="tAcc" checked><span class="sw" style="background:var(--tr-acc)"></span>Accel &plusmn;0.5 g</label>
+            <label><input type="checkbox" id="tArt" checked><span class="sw" style="background:var(--tr-art)"></span>Artifact est.</label>
+            <label><input type="checkbox" id="tFilt" checked><span class="sw" style="background:var(--tr-filt);height:4px"></span>Filtered</label>
+            <label><input type="checkbox" id="tBeat" checked><span class="sw" style="background:var(--tr-beat);width:8px;height:8px;border-radius:50%"></span>Beats</label>
+            <span style="display:inline-flex;align-items:center;gap:6px"><span class="bk"></span>Motion</span>
+          </div>
+          <div class="zoom" role="group" aria-label="Time span">
+            <button type="button" id="zAll" aria-pressed="false">All 30 s</button>
+            <button type="button" id="z10" aria-pressed="true">10 s</button>
+          </div>
+        </div>
+        <canvas class="cv" id="cv" aria-label="Signal plot"></canvas>
+        <div class="pan" id="panRow"><input type="range" id="pan" min="0" max="20" step="0.1" value="0" aria-label="Move the 10 second view"></div>
+        <p class="cap">Raw is scaled to the view; accel is on a fixed &plusmn;0.5&nbsp;g scale (gravity removed). The artifact estimate is drawn on the scale of the band-passed signal it is subtracted from. Heart rate, peak and SNR are for the visible span; artifact removed is for the whole 30&nbsp;s.</p>
+        <canvas class="cv spec" id="spc" aria-label="Spectrum of the filtered signal"></canvas>
+        <p class="cap">Spectrum of the filtered signal in view, 0&ndash;4&nbsp;Hz. The dashed line is the true heart rate.</p>
+      </div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap"><div class="article explain">
+  <h2>Why motion is the hard part</h2>
+  <p>A wrist PPG sensor shines light into the skin and measures how much comes back. Each heartbeat swells the capillaries and dips the reflected light, so the signal has a pulse in it, riding on drift from breathing and contact pressure. When the arm moves, the sensor shifts on the skin and blood sloshes in the tissue. That <strong>motion artifact</strong> is often larger than the pulse, and an arm swinging at a walking or running cadence lands right inside the heart-rate band. A band-pass filter cannot remove it, and a smoother cannot tell it from a heartbeat. Try <em>Arm swing</em> with the canceller off: the heart rate locks onto the arm, not the heart.</p>
+  <p>The accelerometer sees the movement but not the pulse. If the artifact is (roughly) a filtered copy of the movement, a filter can learn that relationship on the fly and subtract its prediction.</p>
+
+  <h2>The chain, stage by stage</h2>
+  <h3>1. Band-pass</h3>
+  <p>A high-pass and a low-pass RBJ biquad (Q&nbsp;0.707) in series, forward only, so the demo behaves like a live stream. Each stage is</p>
+  <pre class="code">y[n] = ( b0&middot;x[n] + b1&middot;x[n&minus;1] + b2&middot;x[n&minus;2] &minus; a1&middot;y[n&minus;1] &minus; a2&middot;y[n&minus;2] ) / a0</pre>
+  <p>The accelerometer magnitude goes through the <strong>same</strong> two biquads. That matters: if the artifact is a filtered copy of the movement, it stays one only when both signals see identical filtering. The band-passed accelerometer is then scaled to unit RMS, so the canceller&rsquo;s settings do not depend on sensor units.</p>
+
+  <h3>2. Accelerometer Kalman canceller</h3>
+  <p>The unknown here is not the signal but the <em>coupling</em>: the L taps of a short FIR filter <span class="eq">w</span> from the last L accelerometer samples <span class="eq">u<sub>k</sub></span> to the artifact. The Kalman filter treats those taps as its state.</p>
+  <pre class="code"><span class="c">state       </span>w<sub>k</sub> = w<sub>k&minus;1</sub> + q<sub>k</sub>          q<sub>k</sub> ~ N(0, Q<sub>w</sub>&middot;R<sub>e</sub>&middot;I)
+<span class="c">measurement </span>y<sub>k</sub> = u<sub>k</sub>&#7488;w<sub>k</sub> + e<sub>k</sub>        e<sub>k</sub> ~ N(0, R<sub>e</sub>)
+
+<span class="c">predict     </span>P&#8315; = P + Q<sub>w</sub>&middot;R<sub>e</sub>&middot;I
+<span class="c">output      </span>c<sub>k</sub> = y<sub>k</sub> &minus; u<sub>k</sub>&#7488;&#373;<sub>k&minus;1</sub>
+<span class="c">gain        </span>K = P&#8315;u<sub>k</sub> / (u<sub>k</sub>&#7488;P&#8315;u<sub>k</sub> + R<sub>e</sub>)
+<span class="c">update      </span>&#373;<sub>k</sub> = &#373;<sub>k&minus;1</sub> + K&middot;c<sub>k</sub>        P = P&#8315; &minus; K&middot;u<sub>k</sub>&#7488;P&#8315;</pre>
+  <ul class="detail-list">
+    <li>The &ldquo;measurement noise&rdquo; <span class="eq">e<sub>k</sub></span> is everything the accelerometer cannot explain: <strong>the pulse itself</strong>, plus sensor noise. Its variance R<sub>e</sub> is learned as a slow (10&nbsp;s) running variance of the cleaned output.</li>
+    <li>The output uses the <strong>prior</strong> estimate <span class="eq">&#373;<sub>k&minus;1</sub></span>, so the filter never gets to fit the current sample&rsquo;s heartbeat away.</li>
+    <li><strong>Q<sub>w</sub></strong> is how fast the coupling may drift, relative to R<sub>e</sub>. Too high and the taps chase the pulse; too low and they are slow to learn. At the default the canceller removes most of the artifact within the first few seconds of movement.</li>
+    <li>When the arm is still, the accelerometer carries no information and the taps simply hold.</li>
+  </ul>
+
+  <h3>3. Scalar Kalman smoother</h3>
+  <pre class="code"><span class="c">state       </span>x<sub>k</sub> = x<sub>k&minus;1</sub> + w<sub>k</sub>      w<sub>k</sub> ~ N(0, Q)
+<span class="c">measurement </span>z<sub>k</sub> = x<sub>k</sub> + v<sub>k</sub>        v<sub>k</sub> ~ N(0, R<sub>k</sub>),   R<sub>k</sub> = R&middot;(1 + &beta;&middot;(|a<sub>k</sub>|/&sigma;<sub>a</sub>)&sup2;)
+<span class="c">update      </span>K = P&#8315;/(P&#8315; + R<sub>k</sub>)    x&#770; &larr; x&#770; + K&middot;(z<sub>k</sub> &minus; x&#770;)    P = (1 &minus; K)&middot;P&#8315;</pre>
+  <p>With a fixed R this settles to a one-pole low-pass whose corner is set by Q/R. The optional <strong>motion R gain &beta;</strong> raises R while the arm moves (<span class="eq">|a<sub>k</sub>|</span> is a 0.25&nbsp;s envelope of the band-passed accelerometer, <span class="eq">&sigma;<sub>a</sub></span> its RMS), so the smoother leans on its model instead of the samples. On this synthetic signal, once the canceller is on, any &beta; above zero mostly costs beats, so it defaults to 0. With the canceller off it can rescue part of a burst; try <em>Running burst</em> and drag the view across the run.</p>
+
+  <h3>4. Beats and heart rate</h3>
+  <p>Peaks are local maxima above mean + 0.5&nbsp;SD (per 10&nbsp;s block) with a 0.33&nbsp;s refractory period; heart rate is 60 over the median beat interval in view. The spectrum is a plain DFT of the filtered signal, and SNR is the power within &plusmn;0.15&nbsp;Hz of the strongest peak above 0.6&nbsp;Hz against everything else. That SNR measures how dominant the strongest peak is, not whether it is the heart, so a strong arm-swing artifact can score a <em>good</em> SNR at the wrong frequency.</p>
+
+  <h2>What this demo is and isn&rsquo;t</h2>
+  <ul class="detail-list">
+    <li>The signal is synthetic: a pulse with a dicrotic bump, breathing drift, white noise, and arm movement that reaches the PPG through a short filter the canceller is not told. A small part of the motion noise is deliberately invisible to the accelerometer, so a perfect cancel is impossible.</li>
+    <li>Because the true artifact is known, &ldquo;artifact removed&rdquo; here is exact: the share of the true (band-passed) artifact&rsquo;s power that the canceller&rsquo;s estimate accounts for. On real data it can only be estimated.</li>
+    <li>Real motion is less linear than this model: a strap that slips, pressure changes and tendon movement do not show up cleanly in an accelerometer. The canceller helps when the artifact is mostly a filtered copy of the movement.</li>
+  </ul>
+  <div class="stack">
+    <span class="chip">Kalman filtering</span><span class="chip">Adaptive filtering</span><span class="chip">Biquad IIR</span><span class="chip">DFT</span><span class="chip">JavaScript</span><span class="chip">Canvas</span>
+  </div>
+
+  <p style="margin-top:40px"><a href="../index.html#ppg">&larr; Back</a></p>
+</div></div>
+
+<footer class="wrap">
+  <span>&copy; 2026 Sovin Herzlinger</span>
+  <span>Hand-built. No frameworks, no trackers.</span>
+</footer>
+
+<script src="ppg-kalman.js"></script>
+</body>
+</html>
